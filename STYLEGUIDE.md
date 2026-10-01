@@ -212,6 +212,17 @@ neste sistema. Monospace: `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas
 - `<768px` — sidebar vira off-canvas, `topbar__menu` aparece
 - Cards: `repeat(auto-fit, minmax(180px, 1fr))`, `gap: 12px`, `min-height: 88px`
 - Densidade alta: o shell cabe sem scroll em 900px de altura
+- Toolbar da tabela (`.library-toolbar`) é sticky no topo do viewport: sombra só
+  quando colada (classe `is-stuck` via IntersectionObserver em `initToolbarSticky()`)
+- `#status` é pílula tonal (`border-radius: --v2-radius-pill`); os pares
+  fg/bg de estado foram medidos e passam de 4.5:1 nos dois temas:
+
+| Tom | Light | Dark |
+|---|---|---|
+| success | 5.03:1 | 7.29:1 |
+| warning | 6.88:1 | 6.78:1 |
+| danger | 5.29:1 | 5.42:1 |
+| info | 6.54:1 | 5.22:1 |
 
 ## Scrollbar
 

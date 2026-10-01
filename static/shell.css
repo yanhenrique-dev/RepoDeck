@@ -330,9 +330,10 @@
   gap: 8px;
   min-height: 32px;
   padding: 0 12px;
-  border-radius: var(--v2-radius-control);
+  border-radius: var(--v2-radius-pill);
   background: var(--v2-background-bg-layer-01);
   color: var(--v2-text-text-muted);
+  font-weight: var(--v2-weight-medium);
   font-size: var(--v2-text-label-size);
   font-weight: var(--v2-weight-regular);
   line-height: var(--v2-text-label-line);
@@ -389,11 +390,21 @@
    Biblioteca — barra de ferramentas e tabela
    -------------------------------------------------------------------------- */
 .library-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
   display: flex;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+  padding: 4px 0;
+  background: var(--v2-background-bg-layer-01);
+  transition: box-shadow var(--v2-motion-control);
 }
+/* Sombra só quando a toolbar está colada (is-stuck pintado pelo
+   IntersectionObserver do initToolbarSticky) — senão o card pareceria
+   "flutuar" mesmo em repouso. */
+.library-toolbar.is-stuck { box-shadow: 0 8px 12px -12px var(--v2-alpha-dark-60); }
 .library-toolbar [data-component="text-input-v2"] { flex: 1 1 220px; width: auto; }
 .library-toolbar [data-component="segmented-control-v2"] { width: auto; flex: 1 1 280px; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .library-toolbar [data-component="segmented-control-v2"]::-webkit-scrollbar { display: none; }

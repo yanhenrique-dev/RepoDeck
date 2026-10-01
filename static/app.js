@@ -1169,6 +1169,29 @@ function focusScan() {
   else focus();
 }
 
+/* Toolbar da biblioteca: sticky no topo do viewport de rolagem, com sombra só
+   quando efetivamente "colada". Sentinel zero-height dispara o corte — um
+   scroll listener faria o mesmo com mais código; IntersectionObserver já é o
+   padrão do repo (ResizeObserver em initScrollThumb). */
+function initToolbarSticky() {
+  const toolbar = document.querySelector(".library-toolbar");
+  const root = dom.main.querySelector("[data-slot=scroll-view-viewport]");
+  if (!toolbar || !root || typeof IntersectionObserver !== "function") return;
+  const sentinel = document.createElement("div");
+  sentinel.setAttribute("aria-hidden", "true");
+  sentinel.style.height = "0";
+  toolbar.parentNode.insertBefore(sentinel, toolbar);
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        toolbar.classList.toggle("is-stuck", !entry.isIntersecting);
+      }
+    },
+    { root, threshold: 0 },
+  );
+  observer.observe(sentinel);
+}
+
 /* ------------------------------------------------------------ scroll thumb */
 function initScrollThumb() {
   const viewport = dom.main.querySelector("[data-slot=scroll-view-viewport]");
@@ -1333,6 +1356,7 @@ function init() {
   syncSidebarAccessibility();
   registerEvents();
   initScrollThumb();
+  initToolbarSticky();
   refreshToken();
   refreshLog();
 
