@@ -489,6 +489,7 @@ function paintSteps(counts) {
       card.setAttribute("aria-label", target === "unmapped" ? "Ver itens sem dono" : "Ver itens com erro");
     }
     card.dataset.active = card.dataset.filterLink === state.filter ? "true" : "false";
+    card.setAttribute("aria-pressed", card.dataset.active);
   });
 }
 
