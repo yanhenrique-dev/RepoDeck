@@ -247,13 +247,18 @@
   gap: 6px;
   height: 24px;
   padding: 0 8px;
-  border-radius: var(--v2-radius-control);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-background-bg-layer-01);
   color: var(--v2-text-text-muted);
   font-size: var(--v2-text-micro-size);
   font-weight: var(--v2-weight-medium);
   line-height: 1;
   letter-spacing: var(--v2-text-micro-tracking);
 }
+.sync-state[data-tone="ok"] { background: var(--v2-state-bg-success); color: var(--v2-state-fg-success); }
+.sync-state[data-tone="warn"] { background: var(--v2-state-bg-warning); color: var(--v2-state-fg-warning); }
+.sync-state[data-tone="error"] { background: var(--v2-state-bg-danger); color: var(--v2-state-fg-danger); }
+.sync-state[data-tone="busy"] { background: var(--v2-state-bg-info); color: var(--v2-state-fg-info); }
 
 .topbar__menu { display: none; }
 

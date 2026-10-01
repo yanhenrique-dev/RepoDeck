@@ -30,6 +30,7 @@ const dom = {
   tokenTitle: $("token-title"),
   tokenDetail: $("token-detail"),
   syncDot: $("sync-dot"),
+  syncState: $("sync-state"),
   syncLabel: $("sync-label"),
   viewTitle: $("view-title"),
   themeColor: $("theme-color"),
@@ -329,7 +330,7 @@ function renderLoading() {
 function renderEmpty() {
   let body;
   if (!state.base) {
-    body = `<div data-component="empty-state">
+    body = `<div data-component="empty-state" data-tone="info">
         <span data-slot="empty-state-icon">${icon("folder", "large")}</span>
         <p data-slot="empty-state-title">Escolha uma pasta para começar</p>
         <p data-slot="empty-state-body">O RepoRefresh procura pastas e ZIPs, detecta o repositório e mostra tudo aqui.</p>
@@ -338,7 +339,7 @@ function renderEmpty() {
         </div>
       </div>`;
   } else if (!state.rows.length) {
-    body = `<div data-component="empty-state">
+    body = `<div data-component="empty-state" data-tone="danger">
         <span data-slot="empty-state-icon">${icon("scan", "large")}</span>
         <p data-slot="empty-state-title">Nenhum repositório encontrado</p>
         <p data-slot="empty-state-body">Confira o caminho escolhido. A pasta pode estar vazia ou sem permissão de leitura.</p>
@@ -347,7 +348,7 @@ function renderEmpty() {
         </div>
       </div>`;
   } else {
-    body = `<div data-component="empty-state">
+    body = `<div data-component="empty-state" data-tone="info">
         <span data-slot="empty-state-icon">${icon("search", "large")}</span>
         <p data-slot="empty-state-title">Nenhum item neste filtro</p>
         <p data-slot="empty-state-body">Ajuste a busca ou escolha outro grupo para continuar.</p>
@@ -688,6 +689,7 @@ function setBusy(value) {
   dom.btnCheck.disabled = value || !state.base;
   setVariant(dom.btnAll, value || !state.base || state.rows.every((row) => row.behind !== true) ? "neutral" : "contrast");
   dom.syncDot.dataset.tone = value ? "busy" : "ok";
+  dom.syncState.dataset.tone = value ? "busy" : "ok";
   dom.syncLabel.textContent = value ? "processando" : "pronto";
   dom.statusProgress.hidden = !value;
   // aria-busy: esqueleto é só visual, sem isso leitor de tela não sabe que a tabela
