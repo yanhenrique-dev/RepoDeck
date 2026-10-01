@@ -276,10 +276,10 @@ function renderRow(row, index) {
   const branch = row.branch || "main";
 
   if (!row.mapped) {
-    return `<tr data-row-index="${index}"${row.busy ? ' data-busy="true"' : ""}>
+    return `<tr tabindex="0" data-row-index="${index}"${row.busy ? ' data-busy="true"' : ""}>
         <td>${renderIdentityCell(row, index)}</td>
         <td><span data-component="tag">—</span></td>
-        <td>${esc(artifactLabel(row))}</td>
+        <td><code>${esc(artifactLabel(row))}</code></td>
         <td><code>—</code></td>
         <td><code>—</code></td>
         <td>${statusTag(status)}</td>
@@ -303,10 +303,10 @@ function renderRow(row, index) {
       ? '<p class="rollback-hint">Reverter troca o estado atual pelo backup. Clique de novo para confirmar.</p>'
       : "";
 
-  return `<tr data-row-index="${index}"${row.busy ? ' data-busy="true"' : ""}>
+  return `<tr tabindex="0" data-row-index="${index}"${row.busy ? ' data-busy="true"' : ""}>
       <td>${renderIdentityCell(row, index)}</td>
       <td>${row.auto ? `<span data-component="tag">${esc(branch)}</span>` : `<span data-component="tag" title="Branch fixada no mapeamento" data-high-contrast>${esc(branch)}</span>`}</td>
-      <td>${esc(artifactLabel(row))}</td>
+      <td><code>${esc(artifactLabel(row))}</code></td>
       <td><code>${esc(shortSha(row.local_sha))}</code></td>
       <td><code>${esc(shortSha(row.remote_sha))}</code></td>
       <td>${statusTag(status)}</td>

@@ -122,6 +122,18 @@
 .nav-item:active { background: var(--v2-overlay-simple-overlay-pressed); }
 .nav-item:focus-visible { outline: 2px solid var(--v2-border-border-focus); outline-offset: 2.5px; }
 .nav-item[aria-current="page"] { background: var(--v2-overlay-simple-overlay-hover); color: var(--v2-text-text-base); }
+/* Indicador lateral: só cor de fundo é fácil de perder no contraste do tema
+   escuro; a barra de 2px com a cor de acento marca a view ativa de relance. */
+.nav-item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-background-bg-accent);
+}
 .nav-item[aria-current="page"] .icon { color: var(--v2-icon-icon-base); }
 
 .nav-item__label { flex: 1 1 auto; min-width: 0; overflow: hidden; font-size: var(--v2-text-label-size); font-weight: var(--v2-weight-medium); line-height: var(--v2-text-label-line); letter-spacing: var(--v2-text-label-tracking); text-overflow: ellipsis; white-space: nowrap; }
@@ -140,13 +152,13 @@
   height: 40px;
   padding: 0 8px;
   border: 0;
-  border-radius: var(--v2-radius-control);
-  background: transparent;
+  border-radius: var(--v2-radius-surface);
+  background: var(--v2-background-bg-layer-01);
   font-family: inherit;
   text-align: start;
   transition: background-color var(--v2-motion-control);
 }
-.connection-card:hover { background: var(--v2-overlay-simple-overlay-hover); }
+.connection-card:hover { background: var(--v2-background-bg-layer-02); }
 .connection-card:active { background: var(--v2-overlay-simple-overlay-pressed); }
 .connection-card:focus-visible { outline: 2px solid var(--v2-border-border-focus); outline-offset: 2.5px; }
 
