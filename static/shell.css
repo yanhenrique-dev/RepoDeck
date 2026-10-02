@@ -149,8 +149,8 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  height: 40px;
-  padding: 0 8px;
+  min-height: 28px;
+  padding: 6px 8px;
   border: 0;
   border-radius: var(--v2-radius-surface);
   background: var(--v2-background-bg-layer-01);
@@ -162,8 +162,8 @@
 .connection-card:active { background: var(--v2-overlay-simple-overlay-pressed); }
 .connection-card:focus-visible { outline: 2px solid var(--v2-border-border-focus); outline-offset: 2.5px; }
 
-.connection-card__copy { display: flex; flex: 1 1 auto; flex-direction: column; gap: 1px; min-width: 0; }
-.connection-card__copy small { color: var(--v2-text-text-faint); font-size: var(--v2-text-micro-size); line-height: 1; letter-spacing: var(--v2-text-micro-tracking); }
+.connection-card__copy { display: flex; flex: 1 1 auto; align-items: baseline; gap: 6px; min-width: 0; }
+.connection-card__copy small { display: none; }
 .connection-card__copy strong { overflow: hidden; font-size: var(--v2-text-label-size); font-weight: var(--v2-weight-medium); line-height: 16px; letter-spacing: var(--v2-text-label-tracking); text-overflow: ellipsis; white-space: nowrap; }
 .connection-card__copy em { overflow: hidden; color: var(--v2-text-text-faint); font-size: var(--v2-text-micro-size); font-style: normal; line-height: 1; letter-spacing: var(--v2-text-micro-tracking); text-overflow: ellipsis; white-space: nowrap; }
 .connection-card .icon { color: var(--v2-icon-icon-muted); }
@@ -292,16 +292,13 @@
 
 .page-header__actions { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
 
-/* Etapas da operação — linha densa, sem peso de card: são orientação, não
-   navegação. data-done reflete o progresso real (pintado por paintSteps()):
-   Localizar acende com pasta, Comparar com check concluído, Trocar quando
-   nada está pendente. */
-.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.step { display: flex; flex-direction: column; gap: 2px; padding: 8px 4px; border-bottom: 1px solid var(--v2-border-border-muted); }
+/* Etapas da operação — linha inline compacta, sem peso de card: são
+   orientação, não navegação. data-done reflete o progresso real (paintSteps). */
+.steps-inline { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; }
+.step { display: inline-flex; align-items: baseline; gap: 6px; border: 0; padding: 0; }
 .step__index { color: var(--v2-text-text-faint); font-family: var(--v2-font-family-mono); font-size: var(--v2-text-micro-size); line-height: 1; letter-spacing: 0; }
 .step[data-done="true"] .step__index { color: var(--v2-state-fg-success); }
 .step__title { font-size: var(--v2-text-label-size); font-weight: var(--v2-weight-medium); line-height: var(--v2-text-label-line); letter-spacing: var(--v2-text-label-tracking); }
-.step__body { color: var(--v2-text-text-muted); font-size: var(--v2-text-micro-size); line-height: 1; letter-spacing: var(--v2-text-micro-tracking); }
 
 /* --------------------------------------------------------------------------
    Pasta em serviço
@@ -376,8 +373,8 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  min-height: 88px;
-  padding: 12px 16px;
+  min-height: 64px;
+  padding: 10px 12px;
   border: 0;
   border-radius: var(--v2-radius-surface);
   background: var(--v2-background-bg-layer-01);
@@ -451,7 +448,7 @@
 .map-suggestion__name { overflow: hidden; font-size: var(--v2-text-label-size); font-weight: var(--v2-weight-regular); line-height: var(--v2-text-label-line); letter-spacing: var(--v2-text-label-tracking); text-overflow: ellipsis; white-space: nowrap; }
 .map-suggestion__stars { flex: none; color: var(--v2-text-text-faint); font-size: var(--v2-text-micro-size); line-height: 1; letter-spacing: var(--v2-text-micro-tracking); }
 
-.repo-note { display: flex; align-items: center; gap: 6px; color: var(--v2-text-text-faint); font-size: var(--v2-text-micro-size); line-height: 1; letter-spacing: var(--v2-text-micro-tracking); }
+.repo-note { display: flex; align-items: center; gap: 6px; max-width: 64ch; color: var(--v2-text-text-faint); font-size: var(--v2-text-micro-size); line-height: 1; letter-spacing: var(--v2-text-micro-tracking); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .repo-note[data-tone="danger"] { color: var(--v2-state-fg-danger); }
 .repo-note .icon { flex: none; }
 
@@ -505,7 +502,6 @@
   .nav-item { justify-content: center; padding: 0; }
   .nav-item .icon { margin: 0; }
   .connection-card { justify-content: center; padding: 0; }
-  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 767px) {
@@ -534,9 +530,6 @@
   .connection-card { justify-content: flex-start; padding: 0 8px; }
   .topbar__menu { display: inline-flex; }
   .page-shell { padding: 16px; }
-  .steps { grid-template-columns: minmax(0, 1fr); }
-  .step { flex-direction: row; align-items: baseline; gap: 8px; padding: 6px 4px; }
-  .step__body { display: none; }
   .summary-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
   .header-check span { display: none; }
   .header-check { width: 28px; padding: 0; }

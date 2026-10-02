@@ -219,7 +219,7 @@ function renderIdentityCell(row, rowIndex) {
     ? `<span class="repo-note" data-tone="danger">${icon("alert", "small")} ${esc(row.error)}</span>`
     : row.mapped
       ? row.remote_message
-        ? `<span class="repo-note">${icon("cloud", "small")} ${esc(row.remote_message)}</span>`
+        ? `<span class="repo-note" title="${esc(row.remote_message)}">${icon("cloud", "small")} ${esc(row.remote_message)}</span>`
         : ""
       : row.suggested_repo
         ? `<span class="repo-note">${icon("spark", "small")} ${esc(row.suggested_repo)}</span>`
@@ -539,7 +539,7 @@ function applyTheme(theme, persist = true) {
   state.theme = theme === "light" ? "light" : "dark";
   dom.root.dataset.colorScheme = state.theme;
   dom.themeColor.setAttribute("content", THEME_COLORS[state.theme]);
-  dom.themeLabel.textContent = state.theme === "dark" ? "Escuro" : "Claro";
+  if (dom.themeLabel) dom.themeLabel.textContent = state.theme === "dark" ? "Escuro" : "Claro";
   dom.themeIcon.setAttribute("href", state.theme === "dark" ? "#i-moon" : "#i-sun");
   if (persist) storeSet("alldown.theme", state.theme);
 }

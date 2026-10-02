@@ -11,14 +11,14 @@
 <link rel="icon" type="image/png" href="/static/icon-32.png" sizes="32x32">
 <link rel="icon" type="image/png" href="/static/icon-16.png" sizes="16x16">
 <link rel="apple-touch-icon" href="/static/icon-180.png">
-<link rel="preload" href="/static/fonts/inter-400.woff2?v=4" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/static/fonts/inter-500.woff2?v=4" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/static/fonts/inter-600.woff2?v=4" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/static/app.js?v=4" as="script">
-<link rel="stylesheet" href="/static/tokens.css?v=4" fetchpriority="high">
-<link rel="stylesheet" href="/static/components.css?v=4" fetchpriority="high">
-<link rel="stylesheet" href="/static/shell.css?v=4">
-<script src="/static/theme.js?v=4"></script>
+<link rel="preload" href="/static/fonts/inter-400.woff2?v=5" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/inter-500.woff2?v=5" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/inter-600.woff2?v=5" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/app.js?v=5" as="script">
+<link rel="stylesheet" href="/static/tokens.css?v=5" fetchpriority="high">
+<link rel="stylesheet" href="/static/components.css?v=5" fetchpriority="high">
+<link rel="stylesheet" href="/static/shell.css?v=5">
+<script src="/static/theme.js?v=5"></script>
 </head>
 <body>
 <svg class="icon-sprite" aria-hidden="true" focusable="false">
@@ -77,8 +77,7 @@
     <button class="connection-card" type="button" data-action="refresh-token" aria-label="GitHub API — revalidar cota" title="Revalidar cota da API">
       <span class="status-dot" id="token-dot" data-tone="warn"></span>
       <span class="connection-card__copy">
-        <small>GitHub API</small>
-        <strong id="token-title">Conexão local</strong>
+        <strong id="token-title">GitHub API</strong>
         <em id="token-detail">verificando…</em>
       </span>
       <svg class="icon" data-size="small" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg>
@@ -93,11 +92,11 @@
       <button class="nav-item" type="button" data-action="toggle-theme">
         <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg>
         <span class="nav-item__label">Aparência</span>
-        <b class="nav-item__value" id="theme-label">Escuro</b>
       </button>
     </nav>
 
     <p class="sidebar__foot">somente nesta máquina · 127.0.0.1</p>
+
   </aside>
 
   <button class="mobile-scrim" type="button" data-action="close-sidebar" aria-label="Fechar menu" tabindex="-1"></button>
@@ -153,11 +152,11 @@
             <p class="page-header__description">Escolha uma pasta, confirme cada repositório e troque o conteúdo verificado — sempre com backup e reversão.</p>
           </header>
 
-          <section class="steps" aria-label="Etapas da operação">
-            <div class="step" id="step-locate"><span class="step__index">01</span><span class="step__title">Localizar</span><span class="step__body">pastas e arquivos ZIP</span></div>
-            <div class="step" id="step-compare"><span class="step__index">02</span><span class="step__title">Comparar</span><span class="step__body">SHA local com remoto</span></div>
-            <div class="step" id="step-swap"><span class="step__index">03</span><span class="step__title">Trocar</span><span class="step__body">com backup e reversão</span></div>
-          </section>
+          <ol class="steps-inline" aria-label="Etapas da operação">
+            <li class="step" id="step-locate"><span class="step__index">01</span><span class="step__title">Localizar</span></li>
+            <li class="step" id="step-compare"><span class="step__index">02</span><span class="step__title">Comparar</span></li>
+            <li class="step" id="step-swap"><span class="step__index">03</span><span class="step__title">Trocar</span></li>
+          </ol>
 
           <section data-component="card" data-padding="large" aria-labelledby="path-title">
             <div data-component="section-heading">
@@ -363,6 +362,6 @@
 
 <div data-component="toast-region-v2" id="toast-region" role="region" aria-label="Notificações"></div>
 
-<script src="/static/app.js?v=4" defer></script>
+<script src="/static/app.js?v=5" defer></script>
 </body>
 </html>
