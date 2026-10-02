@@ -707,9 +707,9 @@ body {
 [data-component="toast-v2"] {
   display: grid;
   grid-template-columns: 1fr 20px;
-  gap: 12px;
+  gap: 8px;
   width: 100%;
-  padding: 12px 14px;
+  padding: 10px 12px;
   border-radius: var(--v2-radius-surface);
   background: var(--v2-background-bg-layer-02);
   box-shadow: var(--v2-elevation-floating);
@@ -724,8 +724,8 @@ body {
 
 [data-component="toast-v2"][data-state="closed"] { animation: v2-toast-out var(--v2-motion-drawer-out) forwards; }
 
-[data-component="toast-v2"] [data-slot="toast-v2-header"] { display: flex; align-items: flex-start; gap: 12px; width: 100%; min-width: 0; }
-[data-component="toast-v2"] [data-slot="toast-v2-icon"] { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 16px; height: 20px; color: var(--v2-icon-icon-base); }
+[data-component="toast-v2"] [data-slot="toast-v2-header"] { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; }
+[data-component="toast-v2"] [data-slot="toast-v2-icon"] { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 16px; height: 16px; color: var(--v2-icon-icon-base); }
 [data-component="toast-v2"] [data-slot="toast-v2-content"] { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow: hidden; }
 [data-component="toast-v2"] [data-slot="toast-v2-title"] {
   overflow: hidden;
