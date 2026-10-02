@@ -7,8 +7,6 @@ const $ = (id) => document.getElementById(id);
 
 const dom = {
   root: document.documentElement,
-  sidebar: $("sidebar"),
-  scrim: document.querySelector(".mobile-scrim"),
   pageThumb: $("page-thumb"),
   main: $("conteudo"),
   repoList: $("repo-list"),
@@ -578,7 +576,6 @@ function setView(view, options = {}) {
     else item.removeAttribute("aria-current");
   });
   dom.viewTitle.textContent = VIEW_TITLES[view] || "Biblioteca";
-  closeSidebar();
   dom.main.scrollTo({ top: 0, behavior: REDUCED_MOTION.matches ? "auto" : "smooth" });
   if (options.write !== false) writeHashState();
 }
@@ -1112,54 +1109,6 @@ async function postFlag(endpoint, payload, apply) {
   }
 }
 
-/* ---------------------------------------------------------------- sidebar */
-function syncSidebarAccessibility() {
-  const mobile = window.matchMedia ? window.matchMedia("(max-width: 767px)").matches : false;
-  const open = dom.sidebar.dataset.open === "true";
-  // Em desktop o off-canvas não existe: um data-open="true" herdado de antes do
-  // resize faria o menu reaparecer aberto, cobrindo o conteúdo, ao voltar a mobile.
-  if (!mobile && open) {
-    dom.sidebar.dataset.open = "false";
-    dom.scrim.dataset.visible = "false";
-    sidebarMenuButton()?.setAttribute("aria-expanded", "false");
-    sidebarMenuButton()?.setAttribute("aria-label", "Abrir menu");
-    return;
-  }
-  dom.sidebar.inert = Boolean(mobile && !open);
-  dom.sidebar.setAttribute("aria-hidden", mobile && !open ? "true" : "false");
-}
-
-function sidebarMenuButton() {
-  return document.querySelector(".topbar__menu");
-}
-
-function toggleSidebar() {
-  const open = dom.sidebar.dataset.open !== "true";
-  dom.sidebar.dataset.open = open ? "true" : "false";
-  dom.scrim.dataset.visible = open ? "true" : "false";
-  const menu = sidebarMenuButton();
-  menu?.setAttribute("aria-expanded", open ? "true" : "false");
-  menu?.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
-  syncSidebarAccessibility();
-  // O drawer é um off-canvas: sem mover o foco para dentro, o Tab continua no
-  // conteúdo coberto e o leitor de tela nem sinaliza que o menu abriu.
-  if (open) {
-    const first = dom.sidebar.querySelector("button, a[href]");
-    if (first) first.focus();
-  }
-}
-
-function closeSidebar(options = {}) {
-  if (dom.sidebar.dataset.open !== "true") return;
-  dom.sidebar.dataset.open = "false";
-  dom.scrim.dataset.visible = "false";
-  const menu = sidebarMenuButton();
-  menu?.setAttribute("aria-expanded", "false");
-  menu?.setAttribute("aria-label", "Abrir menu");
-  syncSidebarAccessibility();
-  // Devolve o foco ao gatilho — sem isso o foco fica num elemento que sumiu.
-  if (options.returnFocus !== false) menu?.focus();
-}
 
 function focusScan() {
   // B12: sem setTimeout(40) frágil — o foco acontece no próximo frame,
@@ -1304,8 +1253,6 @@ function pickSuggestion(index, element) {
 // B7: tabela em vez de cadeia de ifs — adicionar ação = adicionar entrada,
 // sem tocar no meio do despachante. Ações desconhecidas são ignoradas.
 const ACTIONS = {
-  "toggle-sidebar": () => toggleSidebar(),
-  "close-sidebar": () => closeSidebar(),
   "toggle-theme": () => applyTheme(state.theme === "dark" ? "light" : "dark"),
   "focus-scan": () => focusScan(),
   "refresh-token": () => refreshToken(),
@@ -1355,7 +1302,6 @@ function init() {
   render();
   setBusy(false);
   setView(state.view);
-  syncSidebarAccessibility();
   registerEvents();
   initScrollThumb();
   initToolbarSticky();
@@ -1531,7 +1477,6 @@ function registerEvents() {
     saveMapFrom(Number(form.dataset.mapForm));
   });
 
-  window.addEventListener("resize", syncSidebarAccessibility);
   window.addEventListener("hashchange", applyHashState);
 
   document.querySelector(".skip-link")?.addEventListener("click", (event) => {
@@ -1558,7 +1503,6 @@ function registerEvents() {
         render();
         say("Ação cancelada.", "info");
       }
-      closeSidebar();
       return;
     }
     if (event.metaKey || event.ctrlKey || event.altKey) return;

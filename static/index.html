@@ -11,14 +11,14 @@
 <link rel="icon" type="image/png" href="/static/icon-32.png" sizes="32x32">
 <link rel="icon" type="image/png" href="/static/icon-16.png" sizes="16x16">
 <link rel="apple-touch-icon" href="/static/icon-180.png">
-<link rel="preload" href="/static/fonts/inter-400.woff2?v=5" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/static/fonts/inter-500.woff2?v=5" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/static/fonts/inter-600.woff2?v=5" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/static/app.js?v=5" as="script">
-<link rel="stylesheet" href="/static/tokens.css?v=5" fetchpriority="high">
-<link rel="stylesheet" href="/static/components.css?v=5" fetchpriority="high">
-<link rel="stylesheet" href="/static/shell.css?v=5">
-<script src="/static/theme.js?v=5"></script>
+<link rel="preload" href="/static/fonts/inter-400.woff2?v=6" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/inter-500.woff2?v=6" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/inter-600.woff2?v=6" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/app.js?v=6" as="script">
+<link rel="stylesheet" href="/static/tokens.css?v=6" fetchpriority="high">
+<link rel="stylesheet" href="/static/components.css?v=6" fetchpriority="high">
+<link rel="stylesheet" href="/static/shell.css?v=6">
+<script src="/static/theme.js?v=6"></script>
 </head>
 <body>
 <svg class="icon-sprite" aria-hidden="true" focusable="false">
@@ -49,71 +49,47 @@
 <noscript><p class="noscript-note">O RepoRefresh precisa de JavaScript ativado para escanear e atualizar os repositórios.</p></noscript>
 
 <div class="app-shell">
-  <aside class="sidebar" id="sidebar" aria-label="Barra de operação">
-    <button class="brand-lockup" type="button" data-view="library" aria-label="RepoRefresh — abrir biblioteca">
-      <span class="brand-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mark"></use></svg></span>
-      <span class="brand-copy"><strong translate="no">RepoRefresh</strong><small>bancada local</small></span>
-    </button>
-
-    <nav class="primary-nav" aria-label="Navegação principal">
-      <p class="nav-group-label" id="nav-group-main">Operação</p>
-      <button class="nav-item" type="button" data-view="library" aria-current="page" aria-label="Biblioteca">
-        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-grid"></use></svg>
-        <span class="nav-item__label">Biblioteca</span>
-        <b class="nav-item__value" id="nav-count">0</b>
-      </button>
-      <button class="nav-item" type="button" data-action="focus-scan" aria-label="Adicionar pasta">
-        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-scan"></use></svg>
-        <span class="nav-item__label">Adicionar pasta</span>
-      </button>
-      <button class="nav-item" type="button" data-view="activity" aria-label="Atividade">
-        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-activity"></use></svg>
-        <span class="nav-item__label">Atividade</span>
-      </button>
-    </nav>
-
-    <div class="sidebar__spacer"></div>
-
-    <button class="connection-card" type="button" data-action="refresh-token" aria-label="GitHub API — revalidar cota" title="Revalidar cota da API">
-      <span class="status-dot" id="token-dot" data-tone="warn"></span>
-      <span class="connection-card__copy">
-        <strong id="token-title">GitHub API</strong>
-        <em id="token-detail">verificando…</em>
-      </span>
-      <svg class="icon" data-size="small" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg>
-    </button>
-
-    <nav class="secondary-nav" aria-label="Navegação secundária">
-      <p class="nav-group-label" id="nav-group-secondary">Bancada</p>
-      <button class="nav-item" type="button" data-view="settings">
-        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sliders"></use></svg>
-        <span class="nav-item__label">Preferências</span>
-      </button>
-      <button class="nav-item" type="button" data-action="toggle-theme">
-        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg>
-        <span class="nav-item__label">Aparência</span>
-      </button>
-    </nav>
-
-    <p class="sidebar__foot">somente nesta máquina · 127.0.0.1</p>
-
-  </aside>
-
-  <button class="mobile-scrim" type="button" data-action="close-sidebar" aria-label="Fechar menu" tabindex="-1"></button>
-
   <div class="main-column">
     <header class="topbar">
-      <button class="icon-button-v2 topbar__menu" data-component="icon-button-v2" data-variant="ghost-muted" data-size="normal" type="button" data-action="toggle-sidebar" aria-label="Abrir menu" aria-expanded="false">
-        <svg class="icon" data-slot="icon" aria-hidden="true" focusable="false"><use href="#i-menu"></use></svg>
+      <button class="brand-lockup" type="button" data-view="library" aria-label="RepoRefresh — abrir biblioteca">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mark"></use></svg></span>
+        <span class="brand-copy"><strong translate="no">RepoRefresh</strong></span>
       </button>
 
-      <nav class="breadcrumbs" aria-label="Trilha de navegação">
-        <span translate="no">RepoRefresh</span>
-        <svg class="icon" data-size="xs" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg>
-        <strong id="view-title" aria-current="page">Biblioteca</strong>
+      <nav class="breadcrumbs" aria-label="Navegação principal">
+        <button class="nav-item" type="button" data-view="library" aria-current="page" aria-label="Biblioteca">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-grid"></use></svg>
+          <span class="nav-item__label">Biblioteca</span>
+          <b class="nav-item__value" id="nav-count">0</b>
+        </button>
+        <button class="nav-item" type="button" data-action="focus-scan" aria-label="Adicionar pasta">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-scan"></use></svg>
+          <span class="nav-item__label">Adicionar pasta</span>
+        </button>
+        <button class="nav-item" type="button" data-view="activity" aria-label="Atividade">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-activity"></use></svg>
+          <span class="nav-item__label">Atividade</span>
+        </button>
+        <strong id="view-title" class="topnav-view-title" aria-current="page" hidden>Biblioteca</strong>
+        <button class="nav-item" type="button" data-view="settings" aria-label="Preferências">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sliders"></use></svg>
+          <span class="nav-item__label">Preferências</span>
+        </button>
+        <button class="nav-item" type="button" data-action="toggle-theme" aria-label="Alternar aparência">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg>
+          <span class="nav-item__label">Aparência</span>
+        </button>
       </nav>
 
       <div class="topbar__actions">
+        <button class="connection-card" type="button" data-action="refresh-token" aria-label="GitHub API — revalidar cota" title="Revalidar cota da API">
+          <span class="status-dot" id="token-dot" data-tone="warn"></span>
+          <span class="connection-card__copy">
+            <strong id="token-title">GitHub API</strong>
+            <em id="token-detail">verificando…</em>
+          </span>
+        </button>
+
         <span class="sync-state" id="sync-state" data-tone="ok" title="Status da operação">
           <span class="status-dot" id="sync-dot" data-tone="ok"></span>
           <span id="sync-label">pronto</span>
@@ -122,15 +98,6 @@
         <button class="button-v2 header-check" data-component="button-v2" data-variant="neutral" data-size="normal" type="button" data-action="refresh" aria-label="Checar atualizações (atalho: C)" title="Checar atualizações (atalho: C)">
           <svg class="icon" data-slot="icon" aria-hidden="true" focusable="false"><use href="#i-refresh"></use></svg>
           <span>Checar</span>
-        </button>
-
-        <button class="button-v2 header-scan" data-component="button-v2" data-variant="contrast" data-size="normal" type="button" data-action="focus-scan" title="Adicionar pasta (atalho: E)">
-          <svg class="icon" data-slot="icon" aria-hidden="true" focusable="false"><use href="#i-scan"></use></svg>
-          <span>Adicionar pasta</span>
-        </button>
-
-        <button class="icon-button-v2" data-component="icon-button-v2" data-variant="ghost" data-size="normal" type="button" data-view="settings" title="Preferências" aria-label="Abrir preferências">
-          <svg class="icon" data-slot="icon" data-size="small" aria-hidden="true" focusable="false"><use href="#i-sliders"></use></svg>
         </button>
       </div>
     </header>
@@ -362,6 +329,6 @@
 
 <div data-component="toast-region-v2" id="toast-region" role="region" aria-label="Notificações"></div>
 
-<script src="/static/app.js?v=5" defer></script>
+<script src="/static/app.js?v=6" defer></script>
 </body>
 </html>
