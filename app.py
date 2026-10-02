@@ -72,12 +72,17 @@ MAX_CHECK_ITEMS = 1000
 # `name` serializam (completa o lock por thread de core/updater).
 _async_guard = threading.Lock()
 _async_locks: dict[str, asyncio.Lock] = {}
+_LOCK_MAX = 256  # bound: sessões longas com muitas pastas não acumulam locks
 
 
 def _update_lock(name: str) -> asyncio.Lock:
     with _async_guard:
         lk = _async_locks.get(name)
         if lk is None:
+            if len(_async_locks) >= _LOCK_MAX:
+                # descarta os primeiros não travados (dict preserva ordem de inserção)
+                for k in [k for k, v in _async_locks.items() if not v.locked()][: len(_async_locks) - _LOCK_MAX + 1]:
+                    _async_locks.pop(k, None)
             lk = _async_locks[name] = asyncio.Lock()
         return lk
 

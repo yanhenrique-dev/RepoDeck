@@ -96,12 +96,16 @@ def _target_in_base(base: Path, name: str) -> Path:
 # Lock por repo: updates/rollbacks concorrentes do mesmo `name` serializam.
 _guard = threading.Lock()
 _locks: dict[str, threading.RLock] = {}
+_LOCK_MAX = 256  # bound: mesmo racional de _state_locks
 
 
 def _lock_for(name: str) -> threading.RLock:
     with _guard:
         lk = _locks.get(name)
         if lk is None:
+            if len(_locks) >= _LOCK_MAX:
+                for old in list(_locks)[: len(_locks) - _LOCK_MAX + 1]:
+                    _locks.pop(old, None)
             lk = _locks[name] = threading.RLock()
         return lk
 
