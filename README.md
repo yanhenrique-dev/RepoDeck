@@ -113,11 +113,17 @@ Por pasta escaneada, o mapeamento fica em `<pasta>/repos.json` e o estado em `<p
 Execute estes comandos antes de abrir pull request:
 
 ```bash
-.venv/bin/python -m pytest tests/ -q          # 169 testes (backend + contrato)
+.venv/bin/python -m pytest tests/ -q          # 173 testes (backend + contrato)
 node --test tests/js/*.test.mjs                # 40 testes do frontend
 node --check static/app.js
 uvx --from ruff==0.16.8 ruff check app.py core tray.py tests/
 uvx --from pyright==1.1.414 pyright --pythonpath .venv/bin/python app.py core tray.py
+```
+
+Cobertura medida com `pytest-cov` (baseline atual: ~83% em `core/` + `app.py`):
+
+```bash
+.venv/bin/python -m pytest tests/ -q --cov=core --cov=app --cov-report=term-missing
 ```
 
 ## Contrato da API
