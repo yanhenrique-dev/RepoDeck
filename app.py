@@ -96,7 +96,22 @@ def _check_name(name: str) -> None:
 
 
 def log(msg: str) -> None:
-    LOG.append(str(msg).replace("\r", " ").replace("\n", " ")[:1000])
+    line = str(msg).replace("\r", " ").replace("\n", " ")[:1000]
+    LOG.append(line)
+    # Opcional: teto persistente (ALLDOWN_LOG_FILE) — o deque em memória some
+    # no restart. Mesma sanitização e limite de tamanho, sem vazar segredos
+    # (mensagens vêm de operações locais, token nunca entra).
+    log_file = settings.log_file()
+    if log_file is not None:
+        try:
+            log_file.parent.mkdir(parents=True, exist_ok=True)
+            from datetime import datetime
+
+            stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            with log_file.open("a", encoding="utf-8") as fh:
+                fh.write(f"{stamp} {line}\n")
+        except OSError:
+            pass  # log nunca derruba a operação
 
 
 @asynccontextmanager
