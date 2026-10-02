@@ -19,7 +19,7 @@ Nenhum valor foi inventado. Se não está no CSS-fonte, não está aqui.
 | `STYLEGUIDE.md` | Este documento |
 
 Ordem de carga no HTML: `theme.js` → `tokens.css` → `components.css` → `shell.css`.
-Versão única `?v=6` nos quatro assets + `theme.js` (antes `?v=1`/`?v=2`/sem versão,
+Versão única `?v=7` nos quatro assets + `theme.js` (antes `?v=1`/`?v=2`/sem versão,
 sempre inconsistente). `Cache-Control: immutable` no servidor para `?v=`.
 
 ## Convenção de atributos
