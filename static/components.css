@@ -708,6 +708,7 @@ body {
   display: grid;
   grid-template-columns: 1fr 20px;
   gap: 8px;
+  align-items: center;
   width: 100%;
   padding: 10px 12px;
   border-radius: var(--v2-radius-surface);
@@ -746,17 +747,17 @@ body {
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
-[data-component="toast-v2"] [data-slot="toast-v2-close"] { grid-column: 2; margin-top: -2px; }
+[data-component="toast-v2"] [data-slot="toast-v2-close"] { grid-column: 2; margin-top: 0; align-self: center; }
 [data-component="toast-v2"] [data-slot="toast-v2-actions"] { grid-column: 1; display: flex; flex-wrap: wrap; gap: 8px; }
 
 [data-component="toast-v2"][data-tone="success"] [data-slot="toast-v2-icon"] { color: var(--v2-state-fg-success); }
 [data-component="toast-v2"][data-tone="warning"] [data-slot="toast-v2-icon"] { color: var(--v2-state-fg-warning); }
 [data-component="toast-v2"][data-tone="danger"] [data-slot="toast-v2-icon"] { color: var(--v2-state-fg-danger); }
 [data-component="toast-v2"][data-tone="info"] [data-slot="toast-v2-icon"] { color: var(--v2-state-fg-info); }
-[data-component="toast-v2"][data-tone="success"] { box-shadow: var(--v2-elevation-floating), inset 2px 0 0 0 var(--v2-state-fg-success); }
-[data-component="toast-v2"][data-tone="warning"] { box-shadow: var(--v2-elevation-floating), inset 2px 0 0 0 var(--v2-state-fg-warning); }
-[data-component="toast-v2"][data-tone="danger"] { box-shadow: var(--v2-elevation-floating), inset 2px 0 0 0 var(--v2-state-fg-danger); }
-[data-component="toast-v2"][data-tone="info"] { box-shadow: var(--v2-elevation-floating), inset 2px 0 0 0 var(--v2-state-fg-info); }
+[data-component="toast-v2"][data-tone="success"] { box-shadow: var(--v2-elevation-floating); }
+[data-component="toast-v2"][data-tone="warning"] { box-shadow: var(--v2-elevation-floating); }
+[data-component="toast-v2"][data-tone="danger"] { box-shadow: var(--v2-elevation-floating); }
+[data-component="toast-v2"][data-tone="info"] { box-shadow: var(--v2-elevation-floating); }
 
 @keyframes v2-toast-in { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
 @keyframes v2-toast-out { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(8px); } }
