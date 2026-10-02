@@ -19,6 +19,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from core import settings
 from core.contract import (
     CheckResponse,
     FlagResponse,
@@ -100,6 +101,7 @@ def log(msg: str) -> None:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    settings.validate()
     log("REPOREFRESH PRONTO.")
     yield
     from core.github import close_clients
@@ -115,7 +117,7 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 
 
 def _host_allowed(request: Request) -> bool:
-    if os.getenv("ALLDOWN_ALLOW_REMOTE", "0").strip() == "1":
+    if settings.allow_remote():
         return True
     return request.url.hostname in {"127.0.0.1", "localhost", "::1"}
 
@@ -155,7 +157,7 @@ async def local_only(request: Request, call_next):
     cross_site = request.headers.get("sec-fetch-site", "").lower() == "cross-site"
     if request.method not in {"GET", "HEAD", "OPTIONS"} and (cross_site or not _same_origin(request)):
         return JSONResponse({"detail": "Origem não permitida."}, status_code=403)
-    if os.getenv("ALLDOWN_ALLOW_REMOTE", "0").strip() != "1":
+    if not settings.allow_remote():
         client_host = request.client.host if request.client else None
         if not _is_local_client(client_host):
             response = JSONResponse({"detail": "API disponível apenas localmente."}, status_code=403)
