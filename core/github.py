@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 import re
 import time
+from contextlib import asynccontextmanager
 from urllib.parse import quote
 
 import httpx
@@ -75,10 +76,36 @@ def _headers() -> dict[str, str]:
     return h
 
 
-def _client() -> httpx.AsyncClient:
-    # Segue 301 de rename (mesmo host api.github.com; httpx remove
-    # Authorization em redirect cross-origin por padrão).
-    return httpx.AsyncClient(timeout=20, headers=_headers(), follow_redirects=True)
+_clients: dict[str, httpx.AsyncClient] = {}
+
+
+def _get_client() -> httpx.AsyncClient:
+    # Client compartilhado por chave (com/sem token): reusa o pool de conexões
+    # e sobrevive a várias chamadas. Fechado em close_clients() no shutdown.
+    key = "auth" if os.getenv("GITHUB_TOKEN", "").strip() else "anon"
+    client = _clients.get(key)
+    if client is None or client.is_closed:
+        # Segue 301 de rename (mesmo host api.github.com; httpx remove
+        # Authorization em redirect cross-origin por padrão).
+        client = httpx.AsyncClient(timeout=20, headers=_headers(), follow_redirects=True)
+        _clients[key] = client
+    return client
+
+
+async def close_clients() -> None:
+    for client in _clients.values():
+        try:
+            await client.aclose()
+        except Exception:  # noqa: BLE001 - shutdown: fechar um não impede os demais
+            pass
+    _clients.clear()
+
+
+@asynccontextmanager
+async def _client():
+    # Não fecha o client compartilhado ao sair do bloco — ele vive até o
+    # shutdown do app, para o pool de conexões ser reusado entre requests.
+    yield _get_client()
 
 
 def _canonical_owner_repo(final_url: str) -> tuple[str, str] | None:

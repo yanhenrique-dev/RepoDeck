@@ -97,6 +97,9 @@ def log(msg: str) -> None:
 async def lifespan(_: FastAPI):
     log("REPOREFRESH PRONTO.")
     yield
+    from core.github import close_clients
+
+    await close_clients()
 
 
 app = FastAPI(title="RepoRefresh", lifespan=lifespan)
