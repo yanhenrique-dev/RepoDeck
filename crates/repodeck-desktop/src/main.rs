@@ -112,7 +112,6 @@ struct RepoDeckApp {
     busy: bool,
     status: String,
     status_tone: NoticeTone,
-    confirm: Option<ConfirmAction>,
     table_state: Entity<TableState<LibraryTableDelegate>>,
     subscriptions: Vec<Subscription>,
     task: Option<Task<()>>,
@@ -221,7 +220,6 @@ impl RepoDeckApp {
             busy: false,
             status: tr("app.status.ready"),
             status_tone: NoticeTone::Info,
-            confirm: None,
             table_state,
             subscriptions: Vec::new(),
             task: None,
@@ -297,15 +295,13 @@ impl RepoDeckApp {
                         if this.busy_guard(window, cx) {
                             return;
                         }
-                        this.confirm = Some(ConfirmAction::Update(name));
-                        cx.notify();
+                        this.open_confirm(ConfirmAction::Update(name), window, cx);
                     }
                     TableAction::Rollback(name) => {
                         if this.busy_guard(window, cx) {
                             return;
                         }
-                        this.confirm = Some(ConfirmAction::Rollback(name));
-                        cx.notify();
+                        this.open_confirm(ConfirmAction::Rollback(name), window, cx);
                     }
                     TableAction::Map(name) => this.open_map(name, window, cx),
                     TableAction::Check => this.run_check(window, cx),
@@ -1478,20 +1474,54 @@ impl RepoDeckApp {
         }));
     }
 
-    fn render_topbar(&self, cx: &mut Context<Self>) -> impl IntoElement {
+    fn open_confirm(&mut self, action: ConfirmAction, window: &mut Window, cx: &mut Context<Self>) {
+        let (title, detail) = match &action {
+            ConfirmAction::Update(name) => (
+                format!("{} {name}?", tr("app.confirm.update_title")),
+                if self.backup {
+                    tr("app.confirm.backup_on")
+                } else {
+                    tr("app.confirm.backup_off")
+                },
+            ),
+            ConfirmAction::Rollback(name) => (
+                format!("{} {name}?", tr("app.confirm.rollback_title")),
+                tr("app.confirm.rollback_detail"),
+            ),
+        };
+        let view = cx.entity();
+        window.open_alert_dialog(cx, move |alert, _, _| {
+            let view = view.clone();
+            let action = action.clone();
+            alert
+                .title(title.clone())
+                .description(detail.clone())
+                .confirm()
+                .centered()
+                .ok_text(tr("app.actions.confirm"))
+                .cancel_text(tr("app.actions.cancel"))
+                .on_ok(move |_, window, cx| {
+                    let action = action.clone();
+                    let _ = view.update(cx, |this, cx| match action {
+                        ConfirmAction::Update(name) => this.run_update(name, window, cx),
+                        ConfirmAction::Rollback(name) => this.run_rollback(name, window, cx),
+                    });
+                    true
+                })
+        });
+    }
+
+    fn render_topbar(&self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = Palette::new(self.dark);
         let counts = self.snapshot.counts;
+        let viewport_width = window.viewport_size().width;
+        let compact = viewport_width < px(1024.);
+        let narrow = viewport_width < px(980.);
         let badge = token_badge(&self.token_status);
         let token_tone = match badge.tone {
             TokenTone::Success => p.success_fg,
             TokenTone::Warning => p.warning_fg,
             TokenTone::Error => p.danger_fg,
-        };
-        let sync_tone = if self.busy { p.info_fg } else { p.success_fg };
-        let sync_label = if self.busy {
-            tr("app.sync.processing")
-        } else {
-            tr("app.sync.ready")
         };
         let theme_icon = if self.dark {
             IconName::Moon
@@ -1515,16 +1545,20 @@ impl RepoDeckApp {
                 .ghost()
                 .relative()
                 .h(px(30.))
-                .px_3()
+                .when(narrow, |el| el.px(px(6.)))
+                .when(!narrow, |el| el.px_3())
                 .rounded(px(4.))
                 .cursor_pointer()
+                .tooltip(label.clone())
                 .accessibility_id(id)
                 .accessibility_label(label.clone())
                 .toggled(active)
                 .when(active, |el| el.bg(p.surface2))
-                .child(Icon::new(icon).size(px(16.)).text_color(fg))
-                .child(Label::new(label).text_size(px(12.)).text_color(fg));
-            if let Some(value) = count {
+                .child(Icon::new(icon).size(px(16.)).text_color(fg));
+            if !narrow {
+                item = item.child(Label::new(label).text_size(px(12.)).text_color(fg));
+            }
+            if let Some(value) = count.filter(|_| !compact) {
                 item = item.child(
                     div()
                         .h(px(16.))
@@ -1669,9 +1703,11 @@ impl RepoDeckApp {
         let connection_card = Button::new("connection-card")
             .ghost()
             .h(px(30.))
-            .px_3()
+            .when(compact, |el| el.px_2())
+            .when(!compact, |el| el.px_3())
             .rounded(px(4.))
             .cursor_pointer()
+            .tooltip(format!("{badge_title} — {badge_detail}"))
             .accessibility_id("connection-card")
             .accessibility_label(format!("{github_title} — {badge_title} — {badge_detail}"))
             .on_click(cx.listener(|this, _, window, cx| {
@@ -1680,29 +1716,20 @@ impl RepoDeckApp {
             .child(div().w(px(7.)).h(px(7.)).rounded_full().bg(token_tone))
             .child(
                 v_flex()
+                    .min_w_0()
                     .items_start()
                     .child(
                         Label::new(badge_title)
                             .text_size(px(12.))
                             .text_color(p.text1),
                     )
-                    .child(
-                        Label::new(badge_detail)
-                            .text_size(px(10.))
-                            .text_color(p.text3),
-                    ),
-            );
-
-        let sync_state = h_flex()
-            .h(px(30.))
-            .px_3()
-            .gap_2()
-            .items_center()
-            .child(div().w(px(7.)).h(px(7.)).rounded_full().bg(sync_tone))
-            .child(
-                Label::new(sync_label)
-                    .text_size(px(12.))
-                    .text_color(p.text2),
+                    .when(!compact, |el| {
+                        el.child(
+                            Label::new(badge_detail)
+                                .text_size(px(10.))
+                                .text_color(p.text3),
+                        )
+                    }),
             );
 
         let check_button = Button::new("header-check")
@@ -1721,7 +1748,8 @@ impl RepoDeckApp {
 
         TitleBar::new()
             .h(px(48.))
-            .px(px(16.))
+            .when(compact, |el| el.px(px(12.)))
+            .when(!compact, |el| el.px(px(16.)))
             .bg(p.surface1)
             .border_b(px(1.))
             .border_color(p.border_subtle)
@@ -1730,7 +1758,9 @@ impl RepoDeckApp {
                     .w_full()
                     .h_full()
                     .items_center()
-                    .gap_3()
+                    .min_w_0()
+                    .when(compact, |el| el.gap_2())
+                    .when(!compact, |el| el.gap_3())
                     .child(brand)
                     .child(
                         h_flex()
@@ -1746,9 +1776,9 @@ impl RepoDeckApp {
                     .child(
                         h_flex()
                             .items_center()
-                            .gap_3()
+                            .when(compact, |el| el.gap_2())
+                            .when(!compact, |el| el.gap_3())
                             .child(connection_card)
-                            .child(sync_state)
                             .child(check_button),
                     ),
             )
@@ -2548,86 +2578,6 @@ impl RepoDeckApp {
                     .child(page_header(library_title, library_desc, p))
                     .child(path_card)
                     .child(status_line)
-                    .when_some(self.confirm.clone(), |el, pending| {
-                        let (title, detail) = match &pending {
-                            ConfirmAction::Update(name) => (
-                                format!("{} {name}?", tr("app.confirm.update_title")),
-                                if self.backup {
-                                    tr("app.confirm.backup_on").to_string()
-                                } else {
-                                    tr("app.confirm.backup_off").to_string()
-                                },
-                            ),
-                            ConfirmAction::Rollback(name) => (
-                                format!("{} {name}?", tr("app.confirm.rollback_title")),
-                                tr("app.confirm.rollback_detail").to_string(),
-                            ),
-                        };
-                        el.child(
-                            h_flex()
-                                .p_3()
-                                .gap_3()
-                                .items_center()
-                                .justify_between()
-                                .rounded(px(6.))
-                                .border_1()
-                                .border_color(p.warning_border)
-                                .bg(p.warning_bg)
-                                .child(
-                                    v_flex()
-                                        .flex_1()
-                                        .gap_1()
-                                        .child(
-                                            Label::new(title)
-                                                .text_size(px(13.))
-                                                .text_color(p.text1),
-                                        )
-                                        .child(
-                                            Label::new(detail)
-                                                .text_size(px(12.))
-                                                .text_color(p.warning_fg)
-                                                .whitespace_normal(),
-                                        ),
-                                )
-                                .child(
-                                    h_flex()
-                                        .gap_2()
-                                        .items_center()
-                                        .child(
-                                            Button::new("confirm-cancel")
-                                                .secondary()
-                                                .small()
-                                                .label(tr("app.actions.cancel"))
-                                                .accessibility_id("confirm-cancel")
-                                                .accessibility_label(tr("app.actions.cancel"))
-                                                .on_click(cx.listener(|this, _, _, cx| {
-                                                    this.confirm = None;
-                                                    cx.notify();
-                                                })),
-                                        )
-                                        .child(
-                                            Button::new("confirm-ok")
-                                                .primary()
-                                                .small()
-                                                .label(tr("app.actions.confirm"))
-                                                .accessibility_id("confirm-ok")
-                                                .accessibility_label(tr("app.actions.confirm"))
-                                                .disabled(self.busy)
-                                                .on_click(cx.listener(|this, _, window, cx| {
-                                                    match this.confirm.take() {
-                                                        Some(ConfirmAction::Update(name)) => {
-                                                            this.run_update(name, window, cx);
-                                                        }
-                                                        Some(ConfirmAction::Rollback(name)) => {
-                                                            this.run_rollback(name, window, cx);
-                                                        }
-                                                        None => {}
-                                                    }
-                                                })),
-                                        ),
-                                ),
-                        )
-                    })
                     .child(h_flex().w_full().gap_3().children(stat_cards))
                     .when(!review.is_empty(), |el| el.child(review_card))
                     .child(collection_card),
@@ -2964,7 +2914,7 @@ impl RepoDeckApp {
 }
 
 impl Render for RepoDeckApp {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = Palette::new(self.dark);
         let content = match self.view {
             AppView::Library => self.render_library(cx).into_any_element(),
@@ -2986,7 +2936,7 @@ impl Render for RepoDeckApp {
                     .overflow_hidden()
                     .child(LiveRegion::new("app-status", self.status.clone())),
             )
-            .child(self.render_topbar(cx))
+            .child(self.render_topbar(window, cx))
             .child(content)
     }
 }
