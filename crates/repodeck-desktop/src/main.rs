@@ -1503,19 +1503,16 @@ impl RepoDeckApp {
                         icon: IconName,
                         active: bool| {
             let fg = if active { p.text1 } else { p.text2 };
-            let mut item = div()
-                .id(id)
+            let mut item = Button::new(id)
+                .ghost()
                 .relative()
-                .flex()
-                .items_center()
-                .gap_2()
                 .h(px(30.))
                 .px_3()
                 .rounded(px(4.))
                 .cursor_pointer()
-                .text_color(fg)
                 .accessibility_id(id)
-                .aria_label(label.clone())
+                .accessibility_label(label.clone())
+                .aria_selected(active)
                 .on_mouse_down(MouseButton::Left, |_, window, cx| {
                     window.prevent_default();
                     cx.stop_propagation();
@@ -1608,7 +1605,8 @@ impl RepoDeckApp {
             theme_icon,
             false,
         )
-        .aria_label(format!("{theme_appearance} — {theme_title}"))
+        .accessibility_label(format!("{theme_appearance} — {theme_title}"))
+        .toggled(self.dark)
         .on_click(cx.listener(|this, _, window, cx| {
             this.dark = !this.dark;
             let mode = if this.dark {
@@ -1628,53 +1626,55 @@ impl RepoDeckApp {
         let badge_detail = badge.detail.clone();
         let check_label = tr("app.actions.check");
 
-        let brand = div()
-            .id("brand-home")
-            .flex()
-            .items_center()
-            .gap_3()
+        let brand = Button::new("brand-home")
+            .ghost()
+            .h(px(30.))
+            .px(px(0.))
+            .rounded(px(4.))
             .flex_shrink_0()
             .cursor_pointer()
             .accessibility_id("brand-home")
-            .aria_label(brand_title.clone())
+            .accessibility_label(brand_title.clone())
             .on_mouse_down(MouseButton::Left, |_, window, cx| {
                 window.prevent_default();
                 cx.stop_propagation();
             })
             .on_click(switch_view(AppView::Library))
             .child(
-                div()
-                    .w(px(24.))
-                    .h(px(24.))
-                    .rounded(px(4.))
-                    .bg(p.accent)
-                    .flex()
+                h_flex()
                     .items_center()
-                    .justify_center()
+                    .gap_3()
                     .child(
-                        Icon::default()
-                            .data(BRAND_MARK_SVG)
-                            .size(px(15.))
-                            .text_color(WHITE),
+                        div()
+                            .w(px(24.))
+                            .h(px(24.))
+                            .rounded(px(4.))
+                            .bg(p.accent)
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .child(
+                                Icon::default()
+                                    .data(BRAND_MARK_SVG)
+                                    .size(px(15.))
+                                    .text_color(WHITE),
+                            ),
+                    )
+                    .child(
+                        Label::new(brand_title)
+                            .text_size(px(15.))
+                            .text_color(p.text1),
                     ),
-            )
-            .child(
-                Label::new(brand_title)
-                    .text_size(px(15.))
-                    .text_color(p.text1),
             );
 
-        let connection_card = div()
-            .id("connection-card")
-            .flex()
-            .items_center()
-            .gap_2()
+        let connection_card = Button::new("connection-card")
+            .ghost()
             .h(px(30.))
             .px_3()
             .rounded(px(4.))
             .cursor_pointer()
             .accessibility_id("connection-card")
-            .aria_label(format!("{github_title} — {badge_title} — {badge_detail}"))
+            .accessibility_label(format!("{github_title} — {badge_title} — {badge_detail}"))
             .on_mouse_down(MouseButton::Left, |_, window, cx| {
                 window.prevent_default();
                 cx.stop_propagation();
@@ -1777,12 +1777,15 @@ impl RepoDeckApp {
             } else {
                 button.ghost()
             };
-            button.on_click(cx.listener(move |this, _, _, cx| {
-                this.filter = filter;
-                this.persist_prefs();
-                this.sync_table(cx);
-                cx.notify();
-            }))
+            button
+                .aria_selected(active)
+                .cursor_pointer()
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.filter = filter;
+                    this.persist_prefs();
+                    this.sync_table(cx);
+                    cx.notify();
+                }))
         };
         h_flex()
             .gap_2()
@@ -2318,13 +2321,8 @@ impl RepoDeckApp {
             target,
         } in stat_specs
         {
-            let card = div()
-                .id(id)
-                .flex()
-                .flex_col()
-                .items_start()
-                .justify_between()
-                .gap_1()
+            let card = Button::new(id)
+                .ghost()
                 .min_h(px(88.))
                 .flex_1()
                 .min_w(px(180.))
@@ -2334,7 +2332,8 @@ impl RepoDeckApp {
                 .border_color(if active { p.border_strong } else { tone_border })
                 .bg(if active { p.surface2 } else { p.surface1 })
                 .cursor_pointer()
-                .aria_label(format!("{label}: {value} — {hint}"))
+                .accessibility_id(id)
+                .accessibility_label(format!("{label}: {value} — {hint}"))
                 .aria_selected(active)
                 .hover(move |style| style.bg(p.surface2))
                 .on_click(cx.listener(move |this, _, window, cx| {
@@ -2356,13 +2355,20 @@ impl RepoDeckApp {
                     }
                     cx.notify();
                 }))
-                .child(Label::new(label).text_size(px(12.)).text_color(p.text2))
                 .child(
-                    Label::new(value.to_string())
-                        .text_size(px(24.))
-                        .text_color(value_fg),
-                )
-                .child(Label::new(hint).text_size(px(11.)).text_color(p.text3));
+                    v_flex()
+                        .size_full()
+                        .items_start()
+                        .justify_between()
+                        .gap_1()
+                        .child(Label::new(label).text_size(px(12.)).text_color(p.text2))
+                        .child(
+                            Label::new(value.to_string())
+                                .text_size(px(24.))
+                                .text_color(value_fg),
+                        )
+                        .child(Label::new(hint).text_size(px(11.)).text_color(p.text3)),
+                );
             stat_cards.push(card.into_any_element());
         }
 
