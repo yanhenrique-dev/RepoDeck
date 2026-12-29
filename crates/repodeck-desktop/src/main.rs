@@ -1526,7 +1526,6 @@ impl RepoDeckApp {
                     cx.stop_propagation();
                 })
                 .when(active, |el| el.bg(p.surface2))
-                .hover(move |style| style.bg(p.surface2))
                 .child(Icon::new(icon).size(px(16.)).text_color(fg))
                 .child(Label::new(label).text_size(px(12.)).text_color(fg));
             if let Some(value) = count {
@@ -1687,7 +1686,6 @@ impl RepoDeckApp {
                 window.prevent_default();
                 cx.stop_propagation();
             })
-            .hover(move |style| style.bg(p.hover))
             .on_click(cx.listener(|this, _, window, cx| {
                 this.refresh_token_status(window, cx);
             }))
@@ -2353,7 +2351,6 @@ impl RepoDeckApp {
                 .accessibility_id(id)
                 .accessibility_label(format!("{label}: {value} — {hint}"))
                 .aria_selected(active)
-                .hover(move |style| style.bg(p.surface2))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     match target {
                         StatTarget::Filter(filter) => {
