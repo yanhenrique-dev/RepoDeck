@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import os
 import re
+import tempfile
 from pathlib import Path
 
 _TRUE = {"1"}
@@ -43,14 +44,56 @@ def _read_env_lines() -> list[str]:
         return []
 
 
+def _fsync_dir(path: Path) -> None:
+    """fsync do diretório após o replace; tolera FS/SO sem suporte."""
+    try:
+        fd = os.open(path, os.O_RDONLY)
+    except OSError:
+        return
+    try:
+        os.fsync(fd)
+    except OSError:
+        pass
+    finally:
+        os.close(fd)
+
+
 def _write_env_lines(lines: list[str]) -> None:
-    """Escreve .env de forma atômica, com permissão 0600 (só o dono lê)."""
-    tmp = _ENV_PATH.with_name(".env.tmp")
-    with open(tmp, "w", encoding="utf-8") as fh:
-        os.chmod(tmp, 0o600)
-        fh.write("\n".join(line for line in lines if line.strip()).rstrip() + "\n")
-    os.replace(tmp, _ENV_PATH)
-    os.chmod(_ENV_PATH, 0o600)
+    """Escreve .env de forma atômica, com permissão 0600 (só o dono lê).
+
+    Usa mkstemp no mesmo diretório, fsync do arquivo antes do replace e fsync
+    do diretório depois. Em qualquer falha o temporário é removido e o .env
+    anterior permanece intacto. Symlink no destino é rejeitado.
+    """
+    if _ENV_PATH.is_symlink():
+        raise ValueError(".env não pode ser symlink.")
+    parent = _ENV_PATH.parent
+    text = "\n".join(line for line in lines if line.strip()).rstrip() + "\n"
+    fd, tmp_name = tempfile.mkstemp(dir=str(parent), prefix=".env.tmp-")
+    tmp = Path(tmp_name)
+    try:
+        try:
+            if hasattr(os, "fchmod"):
+                os.fchmod(fd, 0o600)
+            else:
+                os.chmod(tmp, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                fd = -1
+                fh.write(text)
+                fh.flush()
+                os.fsync(fh.fileno())
+        except BaseException:
+            if fd >= 0:
+                os.close(fd)
+            raise
+        os.replace(tmp, _ENV_PATH)
+    except BaseException:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+        raise
+    _fsync_dir(parent)
 
 
 def _set_env_value(lines: list[str], key: str, value: str | None) -> list[str]:

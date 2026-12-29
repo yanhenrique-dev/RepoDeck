@@ -1,6 +1,8 @@
 """core/settings.py: env inválida falha cedo com SystemExit e mensagem clara."""
 from __future__ import annotations
 
+import os
+
 import pytest
 
 from core import settings
@@ -90,3 +92,57 @@ def test_log_file_default_none(monkeypatch, tmp_path):
     monkeypatch.setenv("GHREPOSYNC_LOG_FILE", str(tmp_path / "sub" / "log.txt"))
     settings.validate()  # cria o diretório pai sem falhar
     assert (tmp_path / "sub").is_dir()
+
+
+def test_write_env_lines_atomico_modo_0600_sem_tmp_orfao(monkeypatch, tmp_path):
+    env = tmp_path / ".env"
+    monkeypatch.setattr(settings, "_ENV_PATH", env)
+    settings._write_env_lines(["B=2", "A=1"])
+    assert env.read_text(encoding="utf-8") == "B=2\nA=1\n"
+    if os.name != "nt":
+        assert (env.stat().st_mode & 0o777) == 0o600
+    assert list(tmp_path.glob(".env.tmp*")) == []
+
+
+def test_write_env_falha_no_replace_preserva_antigo_e_limpa_tmp(monkeypatch, tmp_path):
+    env = tmp_path / ".env"
+    env.write_text("ANTIGO=1\n", encoding="utf-8")
+    monkeypatch.setattr(settings, "_ENV_PATH", env)
+
+    def falha_replace(_src, _dst):
+        raise OSError("falha simulada no replace")
+
+    monkeypatch.setattr(settings.os, "replace", falha_replace)
+    with pytest.raises(OSError, match="falha simulada"):
+        settings._write_env_lines(["NOVO=2"])
+    assert env.read_text(encoding="utf-8") == "ANTIGO=1\n"
+    assert list(tmp_path.glob(".env.tmp*")) == []
+    assert not (tmp_path / ".env.tmp").exists()
+
+
+def test_write_env_falha_no_fsync_preserva_antigo_e_limpa_tmp(monkeypatch, tmp_path):
+    env = tmp_path / ".env"
+    env.write_text("ANTIGO=1\n", encoding="utf-8")
+    monkeypatch.setattr(settings, "_ENV_PATH", env)
+
+    def falha_fsync(_fd):
+        raise OSError("falha simulada no fsync")
+
+    monkeypatch.setattr(settings.os, "fsync", falha_fsync)
+    with pytest.raises(OSError, match="falha simulada"):
+        settings._write_env_lines(["NOVO=2"])
+    assert env.read_text(encoding="utf-8") == "ANTIGO=1\n"
+    assert list(tmp_path.glob(".env.tmp*")) == []
+
+
+def test_write_env_rejeita_symlink_no_destino(monkeypatch, tmp_path):
+    alvo = tmp_path / "alvo.txt"
+    alvo.write_text("ORIGINAL=1\n", encoding="utf-8")
+    env = tmp_path / ".env"
+    env.symlink_to(alvo)
+    monkeypatch.setattr(settings, "_ENV_PATH", env)
+    with pytest.raises(ValueError, match="symlink"):
+        settings._write_env_lines(["NOVO=2"])
+    assert alvo.read_text(encoding="utf-8") == "ORIGINAL=1\n"
+    assert env.is_symlink()
+    assert list(tmp_path.glob(".env.tmp*")) == []
