@@ -409,16 +409,26 @@ impl RepoDeckApp {
         }
     }
 
+    fn apply_log_lines(&mut self, lines: Vec<String>, cx: &mut Context<Self>) {
+        if lines == self.log_lines {
+            return;
+        }
+        let len_changed = lines.len() != self.log_lines.len();
+        self.log_lines = lines;
+        if len_changed {
+            self.log_sizes = Rc::new(
+                self.log_lines
+                    .iter()
+                    .map(|_| size(px(300.), px(20.)))
+                    .collect(),
+            );
+        }
+        cx.notify();
+    }
+
     fn refresh_log(&mut self, cx: &mut Context<Self>) {
         let lines = self.service.log_lines().lines;
-        self.log_lines = lines;
-        self.log_sizes = Rc::new(
-            self.log_lines
-                .iter()
-                .map(|_| size(px(300.), px(20.)))
-                .collect(),
-        );
-        cx.notify();
+        self.apply_log_lines(lines, cx);
     }
 
     fn start_log_polling(&mut self, cx: &mut Context<Self>) {
@@ -441,14 +451,7 @@ impl RepoDeckApp {
                             return false;
                         }
                         if let Ok(lines) = result {
-                            this.log_lines = lines.lines;
-                            this.log_sizes = Rc::new(
-                                this.log_lines
-                                    .iter()
-                                    .map(|_| size(px(300.), px(20.)))
-                                    .collect(),
-                            );
-                            cx.notify();
+                            this.apply_log_lines(lines.lines, cx);
                         }
                         true
                     })
