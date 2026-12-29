@@ -544,6 +544,7 @@ impl RepoDeckApp {
         cx: &mut Context<Self>,
     ) {
         if event.active {
+            self.status_tone = NoticeTone::Info;
             if let Some(name) = &event.name {
                 self.status = format!("{} {name}…", tr("app.progress.downloading"));
             }
@@ -552,32 +553,26 @@ impl RepoDeckApp {
             match event.phase.as_deref() {
                 Some("done") => {
                     if let Some(name) = event.name {
-                        window.push_notification(
-                            (
-                                NotificationType::Success,
-                                format!(
-                                    "{} {name} {}",
-                                    tr("app.status.download_done"),
-                                    tr("app.status.download_done_suffix")
-                                ),
-                            ),
-                            cx,
+                        let message = format!(
+                            "{} {name} {}",
+                            tr("app.status.download_done"),
+                            tr("app.status.download_done_suffix")
                         );
+                        self.status = message.clone();
+                        self.status_tone = NoticeTone::Success;
+                        window.push_notification((NotificationType::Success, message), cx);
                     }
                 }
                 Some("error") => {
                     if let Some(name) = event.name {
-                        window.push_notification(
-                            (
-                                NotificationType::Error,
-                                format!(
-                                    "{} {name} {}",
-                                    tr("app.status.download_failed"),
-                                    tr("app.status.download_failed_suffix")
-                                ),
-                            ),
-                            cx,
+                        let message = format!(
+                            "{} {name} {}",
+                            tr("app.status.download_failed"),
+                            tr("app.status.download_failed_suffix")
                         );
+                        self.status = message.clone();
+                        self.status_tone = NoticeTone::Danger;
+                        window.push_notification((NotificationType::Error, message), cx);
                     }
                 }
                 _ => {}
@@ -2124,6 +2119,7 @@ impl RepoDeckApp {
             tr("app.library.update_pending")
         };
         let no_backup = tr("app.library.no_backup");
+        let no_backup_tooltip = tr("app.library.no_backup_tooltip");
         let library_title = tr("app.nav.library");
         let library_desc = tr("app.header.library_desc");
 
@@ -2211,9 +2207,17 @@ impl RepoDeckApp {
                     )
                     .when(!self.backup, |el| {
                         el.child(
-                            Tag::custom(p.warning_bg, p.warning_fg, p.warning_border)
-                                .small()
-                                .child(no_backup),
+                            div()
+                                .id("no-backup-tag")
+                                .tooltip(move |window, cx| {
+                                    gpui_component::tooltip::Tooltip::new(no_backup_tooltip.clone())
+                                        .build(window, cx)
+                                })
+                                .child(
+                                    Tag::custom(p.warning_bg, p.warning_fg, p.warning_border)
+                                        .small()
+                                        .child(no_backup),
+                                ),
                         )
                     }),
             );
@@ -2707,19 +2711,11 @@ impl RepoDeckApp {
     fn render_settings(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let p = Palette::new(self.dark);
         let badge = token_badge(&self.token_status);
+        let token_title = tr(badge.title_key);
         let token_tag = match badge.tone {
-            TokenTone::Success => Tag::success()
-                .small()
-                .child(tr("app.settings.token_connected"))
-                .into_any_element(),
-            TokenTone::Error => Tag::danger()
-                .small()
-                .child(tr("app.settings.token_invalid"))
-                .into_any_element(),
-            TokenTone::Warning => Tag::warning()
-                .small()
-                .child(tr("app.settings.token_none"))
-                .into_any_element(),
+            TokenTone::Success => Tag::success().small().child(token_title).into_any_element(),
+            TokenTone::Error => Tag::danger().small().child(token_title).into_any_element(),
+            TokenTone::Warning => Tag::warning().small().child(token_title).into_any_element(),
         };
         let auto_tag = if self.auto_scan {
             Tag::success().small().child(tr("app.settings.auto_on"))
