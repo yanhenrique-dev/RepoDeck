@@ -1520,11 +1520,7 @@ impl RepoDeckApp {
                 .cursor_pointer()
                 .accessibility_id(id)
                 .accessibility_label(label.clone())
-                .aria_selected(active)
-                .on_mouse_down(MouseButton::Left, |_, window, cx| {
-                    window.prevent_default();
-                    cx.stop_propagation();
-                })
+                .toggled(active)
                 .when(active, |el| el.bg(p.surface2))
                 .child(Icon::new(icon).size(px(16.)).text_color(fg))
                 .child(Label::new(label).text_size(px(12.)).text_color(fg));
@@ -1642,10 +1638,6 @@ impl RepoDeckApp {
             .cursor_pointer()
             .accessibility_id("brand-home")
             .accessibility_label(brand_title.clone())
-            .on_mouse_down(MouseButton::Left, |_, window, cx| {
-                window.prevent_default();
-                cx.stop_propagation();
-            })
             .on_click(switch_view(AppView::Library))
             .child(
                 h_flex()
@@ -1682,10 +1674,6 @@ impl RepoDeckApp {
             .cursor_pointer()
             .accessibility_id("connection-card")
             .accessibility_label(format!("{github_title} — {badge_title} — {badge_detail}"))
-            .on_mouse_down(MouseButton::Left, |_, window, cx| {
-                window.prevent_default();
-                cx.stop_propagation();
-            })
             .on_click(cx.listener(|this, _, window, cx| {
                 this.refresh_token_status(window, cx);
             }))
@@ -1784,7 +1772,7 @@ impl RepoDeckApp {
                 button.ghost()
             };
             button
-                .aria_selected(active)
+                .toggled(active)
                 .cursor_pointer()
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.filter = filter;
@@ -2220,6 +2208,7 @@ impl RepoDeckApp {
                         el.child(
                             div()
                                 .id("no-backup-tag")
+                                .aria_label(format!("{no_backup} — {no_backup_tooltip}"))
                                 .tooltip(move |window, cx| {
                                     gpui_component::tooltip::Tooltip::new(no_backup_tooltip.clone())
                                         .build(window, cx)
@@ -2339,6 +2328,8 @@ impl RepoDeckApp {
         {
             let card = Button::new(id)
                 .ghost()
+                .relative()
+                .h_auto()
                 .min_h(px(88.))
                 .flex_1()
                 .min_w(px(180.))
@@ -2350,7 +2341,7 @@ impl RepoDeckApp {
                 .cursor_pointer()
                 .accessibility_id(id)
                 .accessibility_label(format!("{label}: {value} — {hint}"))
-                .aria_selected(active)
+                .toggled(active)
                 .on_click(cx.listener(move |this, _, window, cx| {
                     match target {
                         StatTarget::Filter(filter) => {
@@ -2372,10 +2363,22 @@ impl RepoDeckApp {
                 }))
                 .child(
                     v_flex()
-                        .size_full()
+                        .w_full()
                         .items_start()
                         .justify_between()
                         .gap_1()
+                        .when(active, |el| {
+                            el.child(
+                                div()
+                                    .absolute()
+                                    .left(px(0.))
+                                    .top(px(12.))
+                                    .bottom(px(12.))
+                                    .w(px(2.))
+                                    .rounded_full()
+                                    .bg(p.accent_text),
+                            )
+                        })
                         .child(Label::new(label).text_size(px(12.)).text_color(p.text2))
                         .child(
                             Label::new(value.to_string())
