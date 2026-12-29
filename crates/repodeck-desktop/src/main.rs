@@ -53,8 +53,10 @@ use repodeck_platform::tray::{TrayAction, run_tray};
 
 gpui_kit::actions!(ghs, [ScanShortcut, CheckShortcut]);
 
+mod components;
 mod theme;
 
+use components::{page_header, section_heading, setting_row};
 use theme::{NoticeTone, Palette, StatSpec, StatTarget, WHITE};
 
 fn checked_map(items: Vec<CheckedItem>) -> HashMap<String, CheckedItem> {
@@ -325,60 +327,6 @@ impl TableDelegate for LibraryTableDelegate {
     }
 }
 
-fn page_header(
-    title: impl Into<SharedString>,
-    description: impl Into<SharedString>,
-    p: Palette,
-) -> Div {
-    v_flex()
-        .gap_1()
-        .pt_1()
-        .child(Label::new(title).text_size(px(15.)).text_color(p.text1))
-        .child(
-            Label::new(description)
-                .text_size(px(13.))
-                .text_color(p.text2)
-                .whitespace_normal(),
-        )
-}
-
-fn section_heading(title: impl Into<SharedString>, action: impl IntoElement, p: Palette) -> Div {
-    h_flex()
-        .items_center()
-        .justify_between()
-        .gap_3()
-        .child(Label::new(title).text_size(px(15.)).text_color(p.text1))
-        .child(action)
-}
-
-fn setting_row(
-    title: impl Into<SharedString>,
-    body: impl Into<SharedString>,
-    control: impl IntoElement,
-    p: Palette,
-) -> impl IntoElement {
-    h_flex()
-        .w_full()
-        .items_center()
-        .justify_between()
-        .gap_6()
-        .py_3()
-        .border_b(px(1.))
-        .border_color(p.border_subtle)
-        .child(
-            v_flex()
-                .flex_1()
-                .gap_1()
-                .child(Label::new(title).text_size(px(13.)).text_color(p.text1))
-                .child(
-                    Label::new(body)
-                        .text_size(px(12.))
-                        .text_color(p.text2)
-                        .whitespace_normal(),
-                ),
-        )
-        .child(h_flex().flex_none().items_center().gap_2().child(control))
-}
 struct RepoDeckApp {
     service: Arc<AppService>,
     runtime: Arc<tokio::runtime::Runtime>,
