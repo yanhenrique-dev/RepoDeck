@@ -22,10 +22,91 @@ use crate::ports::{
 };
 use crate::progress::ProgressBus;
 
-const FORBIDDEN_BASES: &[&str] = &[
+const UNIX_FORBIDDEN_BASES: &[&str] = &[
     "/", "/bin", "/boot", "/dev", "/etc", "/lib", "/lib64", "/proc", "/root", "/run", "/sbin",
     "/sys", "/usr", "/var",
 ];
+const WINDOWS_FORBIDDEN_BASES: &[&str] = &[
+    r"C:\Windows",
+    r"C:\Program Files",
+    r"C:\Program Files (x86)",
+    r"C:\ProgramData",
+];
+
+fn default_forbidden_bases() -> &'static [&'static str] {
+    if cfg!(windows) {
+        WINDOWS_FORBIDDEN_BASES
+    } else {
+        UNIX_FORBIDDEN_BASES
+    }
+}
+
+fn normalize_for_match(raw: &str, windows: bool) -> String {
+    if windows {
+        let replaced = raw.replace('/', "\\");
+        let trimmed = replaced.trim_end_matches('\\');
+        let lower = trimmed.to_ascii_lowercase();
+        if lower.len() == 2 && lower.ends_with(':') && lower.as_bytes()[0].is_ascii_alphabetic() {
+            format!("{lower}\\")
+        } else if lower.is_empty() && replaced.starts_with('\\') {
+            "\\".to_string()
+        } else {
+            lower
+        }
+    } else if raw == "/" {
+        "/".to_string()
+    } else {
+        raw.trim_end_matches('/').to_string()
+    }
+}
+
+fn is_windows_drive_root(normalized: &str) -> bool {
+    let bytes = normalized.as_bytes();
+    bytes.len() == 3 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':' && bytes[2] == b'\\'
+}
+
+fn is_forbidden_resolved(resolved: &str, forbidden: &[&str], windows: bool) -> bool {
+    let target = normalize_for_match(resolved, windows);
+    if windows && is_windows_drive_root(&target) {
+        return true;
+    }
+    forbidden.iter().any(|item| {
+        let prefix = normalize_for_match(item, windows);
+        if windows {
+            if is_windows_drive_root(&prefix) {
+                target == prefix
+            } else {
+                target == prefix || target.starts_with(&format!("{prefix}\\"))
+            }
+        } else if prefix == "/" {
+            target == "/"
+        } else {
+            target == prefix || target.starts_with(&format!("{prefix}/"))
+        }
+    })
+}
+
+fn resolve_tilde_path(
+    trimmed: &str,
+    home: Option<&std::ffi::OsStr>,
+    user_profile: Option<&std::ffi::OsStr>,
+) -> Option<PathBuf> {
+    let rest = if trimmed == "~" {
+        ""
+    } else {
+        trimmed.strip_prefix("~/")?
+    };
+    let base = home
+        .filter(|value| !value.is_empty())
+        .or_else(|| user_profile.filter(|value| !value.is_empty()))
+        .map(PathBuf::from)
+        .unwrap_or_default();
+    Some(if rest.is_empty() {
+        base
+    } else {
+        base.join(rest)
+    })
+}
 
 pub struct AppService {
     pub state: Arc<dyn StateStore>,
@@ -72,18 +153,15 @@ impl AppService {
         let Ok(resolved) = std::fs::canonicalize(base) else {
             return true;
         };
-        let resolved_str = resolved.to_string_lossy();
-        FORBIDDEN_BASES.iter().any(|item| {
-            if *item == "/" {
-                resolved_str == "/"
-            } else {
-                resolved_str == *item || resolved_str.starts_with(&format!("{item}/"))
-            }
-        })
+        is_forbidden_resolved(
+            &resolved.to_string_lossy(),
+            default_forbidden_bases(),
+            cfg!(windows),
+        )
     }
 
-    /// Mesmo resolve_base da v1: expande ~, exige diretório existente e bloqueia
-    /// subárvores de sistema.
+    /// Mesmo resolve_base da v1: expande ~ (HOME, com fallback USERPROFILE),
+    /// exige diretório existente e bloqueia subárvores de sistema.
     pub fn resolve_base(&self, path: &str) -> Result<PathBuf, DomainError> {
         let trimmed = path.trim();
         if trimmed.is_empty() {
@@ -91,18 +169,10 @@ impl AppService {
                 "Informe o caminho da pasta.".into(),
             ));
         }
-        let expanded = if let Some(rest) = trimmed.strip_prefix("~/") {
-            let home = std::env::var_os("HOME")
-                .map(PathBuf::from)
-                .unwrap_or_default();
-            home.join(rest)
-        } else if trimmed == "~" {
-            std::env::var_os("HOME")
-                .map(PathBuf::from)
-                .unwrap_or_default()
-        } else {
-            PathBuf::from(trimmed)
-        };
+        let home = std::env::var_os("HOME");
+        let user_profile = std::env::var_os("USERPROFILE");
+        let expanded = resolve_tilde_path(trimmed, home.as_deref(), user_profile.as_deref())
+            .unwrap_or_else(|| PathBuf::from(trimmed));
         let base = std::fs::canonicalize(&expanded)
             .map_err(|_| DomainError::BadRequest(format!("Caminho inválido: {path:?}")))?;
         if !base.is_dir() {
@@ -665,5 +735,91 @@ impl AppService {
         self.github.invalidate_clients().await;
         self.log.push("TOKEN removido do .env local.");
         Ok(OkResponse { ok: true })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::ffi::OsStr;
+
+    #[test]
+    fn forbidden_bases_unix_preservam_comportamento() {
+        assert!(is_forbidden_resolved("/", UNIX_FORBIDDEN_BASES, false));
+        assert!(is_forbidden_resolved(
+            "/etc/passwd",
+            UNIX_FORBIDDEN_BASES,
+            false
+        ));
+        assert!(is_forbidden_resolved(
+            "/usr/local/",
+            UNIX_FORBIDDEN_BASES,
+            false
+        ));
+        assert!(!is_forbidden_resolved(
+            "/etcetera",
+            UNIX_FORBIDDEN_BASES,
+            false
+        ));
+        assert!(!is_forbidden_resolved(
+            "/home/user/repos",
+            UNIX_FORBIDDEN_BASES,
+            false
+        ));
+    }
+
+    #[test]
+    fn forbidden_bases_windows_cobrem_sistema_e_raizes_de_drive() {
+        assert!(is_forbidden_resolved(
+            r"C:\Windows\System32",
+            WINDOWS_FORBIDDEN_BASES,
+            true
+        ));
+        assert!(is_forbidden_resolved(
+            "c:/program files (x86)/app",
+            WINDOWS_FORBIDDEN_BASES,
+            true
+        ));
+        assert!(is_forbidden_resolved(
+            r"C:\ProgramData\RepoDeck",
+            WINDOWS_FORBIDDEN_BASES,
+            true
+        ));
+        assert!(is_forbidden_resolved(r"D:\", WINDOWS_FORBIDDEN_BASES, true));
+        assert!(!is_forbidden_resolved(
+            r"C:\WindowsApps",
+            WINDOWS_FORBIDDEN_BASES,
+            true
+        ));
+        assert!(!is_forbidden_resolved(
+            r"C:\Users\me\repos",
+            WINDOWS_FORBIDDEN_BASES,
+            true
+        ));
+        assert!(!is_forbidden_resolved(
+            r"D:\repos",
+            WINDOWS_FORBIDDEN_BASES,
+            true
+        ));
+    }
+
+    #[test]
+    fn tilde_usa_home_e_cai_para_userprofile() {
+        assert_eq!(
+            resolve_tilde_path("~/repos", Some(OsStr::new("/home/u")), None),
+            Some(PathBuf::from("/home/u/repos"))
+        );
+        assert_eq!(
+            resolve_tilde_path("~", None, Some(OsStr::new(r"C:\Users\u"))),
+            Some(PathBuf::from(r"C:\Users\u"))
+        );
+        assert_eq!(
+            resolve_tilde_path("~/x", Some(OsStr::new("")), Some(OsStr::new("/fallback"))),
+            Some(PathBuf::from("/fallback/x"))
+        );
+        assert_eq!(
+            resolve_tilde_path("/abs/path", Some(OsStr::new("/home/u")), None),
+            None
+        );
     }
 }

@@ -163,6 +163,38 @@ pub fn bind_addr(host: &str, port: u16) -> String {
     }
 }
 
+fn x_forwarded_proto_https(headers: &HeaderMap) -> bool {
+    headers
+        .get_all("x-forwarded-proto")
+        .iter()
+        .filter_map(|value| value.to_str().ok())
+        .flat_map(|value| value.split(','))
+        .any(|proto| proto.trim().eq_ignore_ascii_case("https"))
+}
+
+fn forwarded_proto_https(headers: &HeaderMap) -> bool {
+    headers
+        .get_all("forwarded")
+        .iter()
+        .filter_map(|value| value.to_str().ok())
+        .flat_map(|value| value.split(','))
+        .flat_map(|element| element.split(';'))
+        .filter_map(|param| param.split_once('='))
+        .any(|(name, value)| {
+            name.trim().eq_ignore_ascii_case("proto")
+                && value.trim().trim_matches('"').eq_ignore_ascii_case("https")
+        })
+}
+
+/// Indica se a requisição chegou por HTTPS (esquema direto, quando exposto pelo
+/// servidor, ou via proxy reverso com `X-Forwarded-Proto`/`Forwarded`).
+/// O listener Axum atual é HTTP puro; TLS direto fica no proxy reverso.
+fn request_is_https(headers: &HeaderMap, direct_scheme: Option<&str>) -> bool {
+    direct_scheme.is_some_and(|scheme| scheme.eq_ignore_ascii_case("https"))
+        || x_forwarded_proto_https(headers)
+        || forwarded_proto_https(headers)
+}
+
 fn is_local_client(extensions: &axum::http::Extensions) -> bool {
     let Some(ConnectInfo(addr)) = extensions.get::<ConnectInfo<SocketAddr>>() else {
         return true; // testes com oneshot não carregam ConnectInfo
@@ -400,10 +432,7 @@ async fn api_remote_login(
             "Token remoto inválido.".into(),
         )));
     }
-    let secure = headers
-        .get("x-forwarded-proto")
-        .and_then(|value| value.to_str().ok())
-        .is_some_and(|value| value.eq_ignore_ascii_case("https"));
+    let secure = request_is_https(&headers, None);
     let cookie = format!(
         "{REMOTE_COOKIE}={expected}; HttpOnly; SameSite=Strict; Path=/{}{}",
         if secure { "; Secure" } else { "" },
@@ -1125,6 +1154,19 @@ mod tests {
         assert!(cookie.contains("repodeck_remote=segredo-remoto-1234"));
         assert!(cookie.contains("HttpOnly"));
         assert!(cookie.contains("SameSite=Strict"));
+        assert!(!cookie.contains("; Secure"));
+
+        let (status, headers, _) = call(
+            &app,
+            Method::POST,
+            "/api/auth",
+            Some(json!({"token": "segredo-remoto-1234"})),
+            &[("forwarded", "for=127.0.0.1;proto=https")],
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let cookie = headers.get("set-cookie").unwrap().to_str().unwrap();
+        assert!(cookie.contains("; Secure"));
 
         let (status, _, body) = call(&app, Method::GET, "/api/auth", None, &[]).await;
         assert_eq!(status, StatusCode::OK);
@@ -1178,5 +1220,40 @@ mod tests {
         assert_eq!(bind_addr("::1", 8000), "[::1]:8000");
         assert_eq!(bind_addr("127.0.0.1", 8000), "127.0.0.1:8000");
         assert_eq!(bind_addr("localhost", 8000), "localhost:8000");
+    }
+
+    #[test]
+    fn cookie_secure_considera_forwarded_x_forwarded_proto_e_esquema_direto() {
+        let mut headers = HeaderMap::new();
+        assert!(!request_is_https(&headers, None));
+        assert!(request_is_https(&headers, Some("https")));
+        assert!(request_is_https(&headers, Some("HTTPS")));
+        assert!(!request_is_https(&headers, Some("http")));
+
+        headers.insert("x-forwarded-proto", HeaderValue::from_static("https"));
+        assert!(request_is_https(&headers, None));
+        headers.insert("x-forwarded-proto", HeaderValue::from_static("http, https"));
+        assert!(request_is_https(&headers, None));
+        headers.insert("x-forwarded-proto", HeaderValue::from_static("http"));
+        assert!(!request_is_https(&headers, None));
+        headers.remove("x-forwarded-proto");
+
+        headers.insert(
+            "forwarded",
+            HeaderValue::from_static("for=127.0.0.1;proto=https;host=example.com"),
+        );
+        assert!(request_is_https(&headers, None));
+        headers.insert("forwarded", HeaderValue::from_static("proto=\"https\""));
+        assert!(request_is_https(&headers, None));
+        headers.insert(
+            "forwarded",
+            HeaderValue::from_static("for=1.2.3.4;proto=http"),
+        );
+        assert!(!request_is_https(&headers, None));
+        headers.insert(
+            "forwarded",
+            HeaderValue::from_static("for=1.2.3.4;proto=http, for=5.6.7.8;proto=https"),
+        );
+        assert!(request_is_https(&headers, None));
     }
 }
