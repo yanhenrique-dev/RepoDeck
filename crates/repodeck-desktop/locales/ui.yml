@@ -440,15 +440,6 @@ app:
     save_token:
       pt-BR: Salvar token
       en: Save token
-    token_connected:
-      pt-BR: Conectado
-      en: Connected
-    token_invalid:
-      pt-BR: Inválido
-      en: Invalid
-    token_none:
-      pt-BR: Sem token
-      en: No token
   activity:
     title:
       pt-BR: Atividade
@@ -528,10 +519,10 @@ app:
       pt-BR: Modo sem token
       en: No-token mode
     hour_detail:
-      pt-BR: 60 requests/hora
+      pt-BR: 60 requisições/hora
       en: 60 requests/hour
     requests_unit:
-      pt-BR: requests
+      pt-BR: requisições
       en: requests
     refresh:
       pt-BR: Revalidar cota da API

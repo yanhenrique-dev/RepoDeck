@@ -13,7 +13,7 @@ use gpui_kit::component::{
 };
 use gpui_kit::prelude::*;
 use gpui_kit::*;
-use repodeck_desktop::model::{StatusKind, artifact_label, short_sha, status_detail, status_kind};
+use repodeck_desktop::model::{StatusKind, short_sha, status_detail, status_kind};
 use repodeck_desktop::tr;
 use repodeck_domain::models::{CheckedItem, ScannedItem};
 
@@ -48,12 +48,11 @@ impl LibraryTableDelegate {
                 Column::new("repo", tr("app.table.repo"))
                     .width(260.)
                     .sortable(),
-                Column::new("branch", tr("app.table.branch")).width(110.),
-                Column::new("artifact", tr("app.table.artifact")).width(110.),
-                Column::new("local", tr("app.table.local")).width(85.),
-                Column::new("remote", tr("app.table.remote")).width(85.),
-                Column::new("status", tr("app.table.status")).width(160.),
-                Column::new("actions", tr("app.table.actions")).width(150.),
+                Column::new("branch", tr("app.table.branch")).width(90.),
+                Column::new("local", tr("app.table.local")).width(75.),
+                Column::new("remote", tr("app.table.remote")).width(75.),
+                Column::new("status", tr("app.table.status")).width(150.),
+                Column::new("actions", tr("app.table.actions")).width(130.),
             ],
             actions,
         }
@@ -148,21 +147,17 @@ impl TableDelegate for LibraryTableDelegate {
                 .small()
                 .child(item.branch.clone())
                 .into_any_element(),
-            2 => Label::new(artifact_label(&item))
+            2 => Label::new(short_sha(item.local_sha.as_deref()))
                 .text_size(px(11.))
                 .text_color(theme.muted_foreground)
                 .into_any_element(),
-            3 => Label::new(short_sha(item.local_sha.as_deref()))
-                .text_size(px(11.))
-                .text_color(theme.muted_foreground)
-                .into_any_element(),
-            4 => Label::new(short_sha(
+            3 => Label::new(short_sha(
                 checked.as_ref().and_then(|c| c.remote_sha.as_deref()),
             ))
             .text_size(px(11.))
             .text_color(theme.muted_foreground)
             .into_any_element(),
-            5 => {
+            4 => {
                 let kind = status_kind(&item, checked.as_ref());
                 let detail = status_detail(&item, checked.as_ref());
                 let tag = match kind {
@@ -183,7 +178,7 @@ impl TableDelegate for LibraryTableDelegate {
                     )
                     .into_any_element()
             }
-            6 => {
+            5 => {
                 let sender = self.actions.clone();
                 let can_rollback = checked
                     .as_ref()
@@ -266,10 +261,9 @@ impl TableDelegate for LibraryTableDelegate {
         let text = match col_ix {
             0 => item.name.clone(),
             1 => item.branch.clone(),
-            2 => artifact_label(item),
-            3 => short_sha(item.local_sha.as_deref()),
-            4 => short_sha(checked.and_then(|c| c.remote_sha.as_deref())),
-            5 => status_kind(item, checked).label(),
+            2 => short_sha(item.local_sha.as_deref()),
+            3 => short_sha(checked.and_then(|c| c.remote_sha.as_deref())),
+            4 => status_kind(item, checked).label(),
             _ => String::new(),
         };
         Some(text.into())

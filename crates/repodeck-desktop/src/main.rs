@@ -110,6 +110,7 @@ struct RepoDeckApp {
     path_scan_task: Option<Task<()>>,
     tray_task: Option<Task<()>>,
     busy: bool,
+    scanning: bool,
     status: String,
     status_tone: NoticeTone,
     table_state: Entity<TableState<LibraryTableDelegate>>,
@@ -218,6 +219,7 @@ impl RepoDeckApp {
             path_scan_task: None,
             tray_task: None,
             busy: false,
+            scanning: false,
             status: tr("app.status.ready"),
             status_tone: NoticeTone::Info,
             table_state,
@@ -793,6 +795,7 @@ impl RepoDeckApp {
             return;
         }
         self.busy = true;
+        self.scanning = true;
         self.status = tr("app.status.scanning").to_string();
         self.status_tone = NoticeTone::Info;
         cx.notify();
@@ -820,6 +823,7 @@ impl RepoDeckApp {
                 .await;
             let _ = this.update_in(cx, |this, window, cx| {
                 this.busy = false;
+                this.scanning = false;
                 match result {
                     Ok(Ok((scan, check))) => {
                         this.base_path = scan.path.clone();
@@ -1502,7 +1506,7 @@ impl RepoDeckApp {
                 .cancel_text(tr("app.actions.cancel"))
                 .on_ok(move |_, window, cx| {
                     let action = action.clone();
-                    let _ = view.update(cx, |this, cx| match action {
+                    view.update(cx, |this, cx| match action {
                         ConfirmAction::Update(name) => this.run_update(name, window, cx),
                         ConfirmAction::Rollback(name) => this.run_rollback(name, window, cx),
                     });
@@ -2192,7 +2196,7 @@ impl RepoDeckApp {
                             .label(tr("app.actions.scan"))
                             .accessibility_id("scan")
                             .accessibility_label(tr("app.actions.scan"))
-                            .loading(self.busy)
+                            .loading(self.scanning)
                             .disabled(self.busy)
                             .on_click(cx.listener(|this, _, window, cx| this.run_scan(window, cx))),
                     ),
@@ -2440,7 +2444,21 @@ impl RepoDeckApp {
                     .child(v_flex().gap_2().children(review_elements)),
             );
 
-        let table_area = if self.rows.is_empty() {
+        let table_area = if self.scanning && self.rows.is_empty() {
+            v_flex()
+                .h(px(300.))
+                .w_full()
+                .items_center()
+                .justify_center()
+                .gap_3()
+                .child(gpui_component::spinner::Spinner::new().large())
+                .child(
+                    Label::new(tr("app.status.scanning"))
+                        .text_size(px(13.))
+                        .text_color(p.text2),
+                )
+                .into_any_element()
+        } else if self.rows.is_empty() {
             let (title, body, button_label) = if self.base_path.is_empty() {
                 (
                     tr("app.library.empty_no_path_title"),
@@ -2525,7 +2543,7 @@ impl RepoDeckApp {
                 .into_any_element()
         } else {
             div()
-                .h(px(420.))
+                .h(px(320.))
                 .w_full()
                 .child(
                     DataTable::new(&self.table_state)
@@ -2577,7 +2595,9 @@ impl RepoDeckApp {
                     .gap_4()
                     .child(page_header(library_title, library_desc, p))
                     .child(path_card)
-                    .child(status_line)
+                    .when(self.busy || self.status != tr("app.status.ready"), |el| {
+                        el.child(status_line)
+                    })
                     .child(h_flex().w_full().gap_3().children(stat_cards))
                     .when(!review.is_empty(), |el| el.child(review_card))
                     .child(collection_card),

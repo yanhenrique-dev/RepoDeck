@@ -573,7 +573,7 @@ mod tests {
             ..TokenStatus::default()
         });
         assert_eq!(connected.tone, TokenTone::Success);
-        assert_eq!(connected.detail, "4711/5000 requests");
+        assert_eq!(connected.detail, "4711/5000 requisições");
 
         let no_token = token_badge(&TokenStatus::default());
         assert_eq!(no_token.tone, TokenTone::Warning);

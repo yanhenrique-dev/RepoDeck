@@ -49,6 +49,10 @@ mod i18n_tests {
             "unmapped"
         );
         assert_eq!(
+            rust_i18n::t!("app.token.requests_unit", locale = "pt-BR").to_string(),
+            "requisições"
+        );
+        assert_eq!(
             rust_i18n::t!("app.token.requests_unit", locale = "en").to_string(),
             "requests"
         );
