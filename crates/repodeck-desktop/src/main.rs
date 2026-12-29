@@ -10,7 +10,7 @@ rust_i18n::i18n!("locales", fallback = "en");
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use gpui_kit::base::{h_flex, v_flex};
 use gpui_kit::component as gpui_component;
@@ -43,6 +43,7 @@ use repodeck_desktop::model::{
     status_detail, status_kind, suggestion_query, token_badge, visible_rows,
 };
 use repodeck_desktop::prefs::{UiPrefs, load_prefs, save_prefs};
+use repodeck_desktop::progress::{ProgressAction, ProgressCoalescer};
 use repodeck_desktop::tr;
 use repodeck_desktop::window::{BRAND_MARK_SVG, desktop_window_options};
 use repodeck_domain::models::{
@@ -99,6 +100,9 @@ struct RepoDeckApp {
     map_suggestions: Vec<Suggestion>,
     map_busy: bool,
     progress: Option<ProgressResponse>,
+    progress_coalescer: ProgressCoalescer,
+    progress_epoch: Instant,
+    progress_flush_task: Option<Task<()>>,
     log_lines: Vec<String>,
     log_sizes: Rc<Vec<Size<Pixels>>>,
     log_task: Option<Task<()>>,
@@ -202,6 +206,9 @@ impl RepoDeckApp {
             map_suggestions: Vec::new(),
             map_busy: false,
             progress: None,
+            progress_coalescer: ProgressCoalescer::new(Duration::from_millis(100)),
+            progress_epoch: Instant::now(),
+            progress_flush_task: None,
             log_lines: initial_logs,
             log_sizes: initial_log_sizes,
             log_task: None,
@@ -488,6 +495,42 @@ impl RepoDeckApp {
     }
 
     fn on_progress(
+        &mut self,
+        event: ProgressResponse,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let now = Duration::from_millis(self.progress_epoch.elapsed().as_millis() as u64);
+        match self.progress_coalescer.on_event(event, now) {
+            ProgressAction::Apply(event) => {
+                self.progress_flush_task = None;
+                self.apply_progress(event, window, cx);
+            }
+            ProgressAction::Wait(delay) => {
+                if self.progress_flush_task.is_none() {
+                    let runtime = self.runtime.clone();
+                    self.progress_flush_task = Some(cx.spawn_in(window, async move |this, cx| {
+                        let _ = runtime
+                            .spawn(async move {
+                                tokio::time::sleep(delay).await;
+                            })
+                            .await;
+                        let _ = this.update_in(cx, |this, window, cx| {
+                            this.progress_flush_task = None;
+                            let now = Duration::from_millis(
+                                this.progress_epoch.elapsed().as_millis() as u64,
+                            );
+                            if let Some(event) = this.progress_coalescer.flush(now) {
+                                this.apply_progress(event, window, cx);
+                            }
+                        });
+                    }));
+                }
+            }
+        }
+    }
+
+    fn apply_progress(
         &mut self,
         event: ProgressResponse,
         window: &mut Window,
