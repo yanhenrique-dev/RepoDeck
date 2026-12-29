@@ -2991,6 +2991,10 @@ fn main() {
         rust_i18n::extend!(gpui_component);
         gpui_component::set_locale("pt-BR");
         init(cx);
+        // Evita repaints contínuos do caret em idle: para de piscar após 1,5 s sem atividade.
+        gpui_kit::base::Theme::global_mut(cx).cursor_blink =
+            gpui_kit::base::input::CursorBlink::blinking(Duration::from_millis(500))
+                .with_idle_timeout(Duration::from_millis(1500));
         cx.bind_keys([
             KeyBinding::new("e", ScanShortcut, Some("GhWorkspace && !Input")),
             KeyBinding::new("c", CheckShortcut, Some("GhWorkspace && !Input")),
