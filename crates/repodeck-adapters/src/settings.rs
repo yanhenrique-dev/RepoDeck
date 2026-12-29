@@ -11,6 +11,9 @@ use repodeck_domain::errors::DomainError;
 static TOKEN_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[A-Za-z0-9_-]{1,255}$").unwrap());
 static REMOTE_TOKEN_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[A-Za-z0-9_-]{16,255}$").unwrap());
+/// Serializa o read-modify-write do `.env` entre threads/instâncias de
+/// `FsSettings` no mesmo processo (o replace atômico protege o arquivo em si).
+static ENV_WRITE_LOCK: Mutex<()> = Mutex::new(());
 
 /// Leitura/escrita do `.env` local, com fallback para variáveis legadas.
 pub struct FsSettings {
@@ -77,6 +80,9 @@ impl FsSettings {
     }
 
     fn set_env_value(&self, key: &str, value: Option<&str>) -> Result<(), DomainError> {
+        let _write_guard = ENV_WRITE_LOCK
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
         if fs::symlink_metadata(&self.env_path)
             .map(|meta| meta.file_type().is_symlink())
             .unwrap_or(false)
@@ -380,5 +386,48 @@ mod tests {
         let dir2 = tempfile::tempdir().unwrap();
         fs::write(dir2.path().join(".env"), "GHREPOSYNC_PORT=8125\n").unwrap();
         assert_eq!(settings_in(dir2.path()).port().unwrap(), 8125);
+    }
+
+    #[test]
+    fn escritas_concorrentes_nao_perdem_chaves() {
+        use std::sync::{Arc, Barrier};
+        use std::thread;
+
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join(".env"), "BASE=1\n").unwrap();
+        let settings = Arc::new(settings_in(dir.path()));
+        let threads = 8;
+        let barrier = Arc::new(Barrier::new(threads));
+        let handles: Vec<_> = (0..threads)
+            .map(|index| {
+                let settings = settings.clone();
+                let barrier = barrier.clone();
+                thread::spawn(move || {
+                    barrier.wait();
+                    settings
+                        .set_env_value(&format!("CHAVE_{index}"), Some(&format!("valor_{index}")))
+                        .unwrap();
+                })
+            })
+            .collect();
+        for handle in handles {
+            handle.join().unwrap();
+        }
+        let text = fs::read_to_string(dir.path().join(".env")).unwrap();
+        assert!(text.contains("BASE=1"));
+        for index in 0..threads {
+            assert!(
+                text.lines()
+                    .any(|line| line == format!("CHAVE_{index}=valor_{index}")),
+                "chave CHAVE_{index} ausente no .env: {text:?}"
+            );
+        }
+        assert!(dir.path().read_dir().unwrap().all(|entry| {
+            !entry
+                .unwrap()
+                .file_name()
+                .to_string_lossy()
+                .starts_with(".env.tmp")
+        }));
     }
 }
