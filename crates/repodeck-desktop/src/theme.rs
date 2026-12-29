@@ -18,7 +18,9 @@ pub(crate) struct Palette {
     pub(crate) text3: Hsla,
     pub(crate) border: Hsla,
     pub(crate) border_subtle: Hsla,
+    pub(crate) border_strong: Hsla,
     pub(crate) accent: Hsla,
+    pub(crate) accent_text: Hsla,
     pub(crate) focus: Hsla,
     pub(crate) success_bg: Hsla,
     pub(crate) success_fg: Hsla,
@@ -58,7 +60,9 @@ impl Palette {
                 text3: color(0x999999),
                 border: color_alpha(0xffffff1a),
                 border_subtle: color_alpha(0xffffff14),
+                border_strong: color_alpha(0xffffff33),
                 accent: color(0x3b5cf6),
+                accent_text: color(0xa2bcff),
                 focus: color(0xc3d4fd),
                 success_bg: color(0x14361d),
                 success_fg: color(0x6bd586),
@@ -87,7 +91,9 @@ impl Palette {
                 text3: color(0x6b6b6b),
                 border: color_alpha(0x0000001a),
                 border_subtle: color_alpha(0x00000014),
+                border_strong: color_alpha(0x00000033),
                 accent: color(0x3b5cf6),
+                accent_text: color(0x3b5cf6),
                 focus: color(0x3250df),
                 success_bg: color(0xe7f9ea),
                 success_fg: color(0x1d783c),
@@ -124,7 +130,7 @@ impl Palette {
             theme.colors.accent_foreground = self.text1;
             theme.colors.primary = self.accent;
             theme.colors.primary_foreground = color(0xffffff);
-            theme.colors.primary_hover = color(0x4c6cff);
+            theme.colors.primary_hover = color(0x3250df);
             theme.colors.primary_active = color(0x2f4ed1);
             theme.colors.ring = self.focus;
             theme.colors.danger = self.danger_bg;

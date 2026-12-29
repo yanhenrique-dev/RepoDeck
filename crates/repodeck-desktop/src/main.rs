@@ -1551,7 +1551,7 @@ impl RepoDeckApp {
                         .right(px(12.))
                         .h(px(2.))
                         .rounded_full()
-                        .bg(p.accent),
+                        .bg(p.accent_text),
                 );
             }
             item
@@ -2331,7 +2331,7 @@ impl RepoDeckApp {
                 .p_4()
                 .rounded(px(8.))
                 .border_1()
-                .border_color(if active { p.focus } else { tone_border })
+                .border_color(if active { p.border_strong } else { tone_border })
                 .bg(if active { p.surface2 } else { p.surface1 })
                 .cursor_pointer()
                 .aria_label(format!("{label}: {value} — {hint}"))
