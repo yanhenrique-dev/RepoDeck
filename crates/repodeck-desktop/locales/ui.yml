@@ -329,6 +329,9 @@ app:
     artifact:
       pt-BR: Artefato
       en: Artifact
+    unmapped_subtitle:
+      pt-BR: sem vínculo
+      en: unmapped
   status_kind:
     error:
       pt-BR: Erro
@@ -527,6 +530,9 @@ app:
     hour_detail:
       pt-BR: 60 requests/hora
       en: 60 requests/hour
+    requests_unit:
+      pt-BR: requests
+      en: requests
     refresh:
       pt-BR: Revalidar cota da API
       en: Revalidate API quota
@@ -540,6 +546,23 @@ app:
     none:
       pt-BR: sem artefato
       en: no artifact
+  common:
+    of:
+      pt-BR: de
+      en: of
+  unit:
+    repos_short:
+      pt-BR: repos
+      en: repos
+    repos:
+      pt-BR: repo(s)
+      en: repo(s)
+    errors:
+      pt-BR: erro(s)
+      en: error(s)
+    items:
+      pt-BR: item(ns).
+      en: item(s).
   note:
     body:
       pt-BR: Branch sem valor explícito usa a branch padrão do GitHub. O commit baixado fica fixado pelo SHA, evitando conteúdo diferente do status. O token fica somente nesta máquina (.env) e só fala com a API do GitHub.

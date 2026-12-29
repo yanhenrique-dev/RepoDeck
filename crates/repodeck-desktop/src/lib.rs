@@ -29,4 +29,51 @@ mod i18n_tests {
             "Library"
         );
     }
+
+    #[test]
+    fn chaves_novas_pt_br_e_en() {
+        assert_eq!(
+            rust_i18n::t!("app.common.of", locale = "pt-BR").to_string(),
+            "de"
+        );
+        assert_eq!(
+            rust_i18n::t!("app.common.of", locale = "en").to_string(),
+            "of"
+        );
+        assert_eq!(
+            rust_i18n::t!("app.table.unmapped_subtitle", locale = "pt-BR").to_string(),
+            "sem vínculo"
+        );
+        assert_eq!(
+            rust_i18n::t!("app.table.unmapped_subtitle", locale = "en").to_string(),
+            "unmapped"
+        );
+        assert_eq!(
+            rust_i18n::t!("app.token.requests_unit", locale = "en").to_string(),
+            "requests"
+        );
+        assert_eq!(
+            rust_i18n::t!("app.unit.repos", locale = "pt-BR").to_string(),
+            "repo(s)"
+        );
+        assert_eq!(
+            rust_i18n::t!("app.unit.items", locale = "en").to_string(),
+            "item(s)."
+        );
+    }
+
+    #[test]
+    fn ui_yml_tem_pt_br_e_en_em_todos_os_pares() {
+        let yml = include_str!("../locales/ui.yml");
+        let pt = yml
+            .lines()
+            .filter(|line| line.trim_start().starts_with("pt-BR:"))
+            .count();
+        let en = yml
+            .lines()
+            .filter(|line| line.trim_start().starts_with("en:"))
+            .count();
+        assert_eq!(pt, en);
+        assert!(pt >= 178, "esperava pelo menos os 178 pares originais");
+    }
 }

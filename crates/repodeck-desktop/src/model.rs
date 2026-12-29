@@ -284,7 +284,7 @@ pub fn token_badge(status: &TokenStatus) -> TokenBadge {
         return TokenBadge {
             tone: TokenTone::Success,
             title_key: "app.token.connected_title",
-            detail: format!("{remaining}/{limit} requests"),
+            detail: format!("{remaining}/{limit} {}", tr("app.token.requests_unit")),
         };
     }
     if status.configured && status.valid.is_none() {
@@ -295,7 +295,9 @@ pub fn token_badge(status: &TokenStatus) -> TokenBadge {
         };
     }
     let detail = match (status.remaining, status.limit) {
-        (Some(remaining), Some(limit)) => format!("{remaining}/{limit} requests"),
+        (Some(remaining), Some(limit)) => {
+            format!("{remaining}/{limit} {}", tr("app.token.requests_unit"))
+        }
         _ => tr("app.token.hour_detail"),
     };
     TokenBadge {

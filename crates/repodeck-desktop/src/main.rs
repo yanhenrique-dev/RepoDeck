@@ -661,9 +661,10 @@ impl RepoDeckApp {
         self.busy = true;
         self.status_tone = NoticeTone::Info;
         self.status = format!(
-            "{} ({} repos)…",
+            "{} ({} {})…",
             tr("app.library.update_pending"),
-            names.len()
+            names.len(),
+            tr("app.unit.repos_short")
         );
         cx.notify();
         let service = self.service.clone();
@@ -855,7 +856,11 @@ impl RepoDeckApp {
                             window.push_notification(
                                 (
                                     NotificationType::Success,
-                                    format!("{}: {count} item(ns).", tr("app.status.scan_done")),
+                                    format!(
+                                        "{}: {count} {}.",
+                                        tr("app.status.scan_done"),
+                                        tr("app.unit.items")
+                                    ),
                                 ),
                                 cx,
                             );
@@ -932,8 +937,10 @@ impl RepoDeckApp {
                         };
                         this.apply_rows(rows, checked, cx);
                         this.status = format!(
-                            "{}: {count} repo(s), {errors} erro(s).",
-                            tr("app.status.check_done")
+                            "{}: {count} {}, {errors} {}.",
+                            tr("app.status.check_done"),
+                            tr("app.unit.repos"),
+                            tr("app.unit.errors")
                         );
                         if errors > 0 {
                             this.status_tone = NoticeTone::Warning;
@@ -941,8 +948,10 @@ impl RepoDeckApp {
                                 (
                                     NotificationType::Warning,
                                     format!(
-                                        "{}: {count} repo(s), {errors} erro(s).",
-                                        tr("app.status.check_done")
+                                        "{}: {count} {}, {errors} {}.",
+                                        tr("app.status.check_done"),
+                                        tr("app.unit.repos"),
+                                        tr("app.unit.errors")
                                     ),
                                 ),
                                 cx,
@@ -952,7 +961,11 @@ impl RepoDeckApp {
                             window.push_notification(
                                 (
                                     NotificationType::Success,
-                                    format!("{}: {count} repo(s).", tr("app.status.check_done")),
+                                    format!(
+                                        "{}: {count} {}.",
+                                        tr("app.status.check_done"),
+                                        tr("app.unit.repos")
+                                    ),
                                 ),
                                 cx,
                             );
@@ -2248,8 +2261,9 @@ impl RepoDeckApp {
                 let percent = progress.percent.unwrap_or(0.0) as f32;
                 let detail = match (progress.downloaded, progress.total) {
                     (downloaded, Some(total)) => format!(
-                        "{} de {}",
+                        "{} {} {}",
                         format_size(Some(downloaded as f64)),
+                        tr("app.common.of"),
                         format_size(Some(total as f64))
                     ),
                     (downloaded, None) => format_size(Some(downloaded as f64)),
@@ -2508,11 +2522,11 @@ impl RepoDeckApp {
                             .text_size(px(11.))
                             .text_color(p.text3),
                     )
-                    .child(
-                        Tag::secondary()
-                            .small()
-                            .child(format!("{filtered_count} de {}", counts.all)),
-                    ),
+                    .child(Tag::secondary().small().child(format!(
+                        "{filtered_count} {} {}",
+                        tr("app.common.of"),
+                        counts.all
+                    ))),
                 p,
             ))
             .child(self.render_filter_bar(&counts, cx))
@@ -2991,6 +3005,7 @@ fn main() {
     };
     application().with_assets(assets::Assets).run(|cx| {
         rust_i18n::extend!(gpui_component);
+        rust_i18n::set_locale("pt-BR");
         gpui_component::set_locale("pt-BR");
         init(cx);
         // Evita repaints contínuos do caret em idle: para de piscar após 1,5 s sem atividade.

@@ -101,7 +101,7 @@ impl TableDelegate for LibraryTableDelegate {
                     _ => item
                         .suggested_repo
                         .clone()
-                        .unwrap_or_else(|| "sem vínculo".to_string()),
+                        .unwrap_or_else(|| tr("app.table.unmapped_subtitle")),
                 };
                 let initials: String = item
                     .name
