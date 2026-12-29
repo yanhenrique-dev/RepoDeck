@@ -172,7 +172,7 @@ mod tests {
         let mut pending_since_flush = false;
         for step in 0..100u64 {
             let now = ms(step * 10);
-            if pending_since_flush && now.as_millis() as u64 % 100 == 0 {
+            if pending_since_flush && now.as_millis().is_multiple_of(100) {
                 if c.flush(now).is_some() {
                     applied += 1;
                 }
