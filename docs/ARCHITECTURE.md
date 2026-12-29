@@ -4,6 +4,50 @@
 > Contrato de dados: [`CONTRACT.md`](CONTRACT.md).
 > Sistema de design: [`STYLEGUIDE.md`](STYLEGUIDE.md).
 
+## v2 atual — workspace Rust (app GPUI + servidor Axum)
+
+A partir da v2.0.0 o produto oficial é o workspace Rust; o legado Python/JS
+abaixo continua em `master` congelado para paridade/rollback (branch
+`release/v1.x`) e o dual-run prova a compatibilidade.
+
+```
+repodeck-domain        modelos, validação (URL/branch/nome/backups), erros HTTP
+      ↑
+repodeck-application   casos de uso (scan/check/update/rollback/map/flags/token),
+                       portas, ProgressBus/LogBus
+      ↑
+repodeck-adapters      FS/scanner/zipmeta, settings(.env atômico), state
+                       (atômico/quarentena/migração), locks fs2 entre processos,
+                       GitHub client, updater ZIP/journal/backup/rollback
+      ↑
+repodeck-server        API HTTP v1 em Axum, auth local/remota, CSRF/Origem,
+                       headers de segurança, assets estáticos
+repodeck-desktop       app GPUI Kit = 1.1.0 (binário repodeck):
+                       main.rs   wiring/estado/ações/render das views
+                       theme.rs  paleta/tokens do STYLEGUIDE
+                       components.rs helpers visuais puros
+                       table.rs  delegate da DataTable
+                       model.rs  view-model puro + snapshot da Biblioteca
+                       progress.rs coalescing de progresso (~10 Hz)
+                       prefs.rs  preferências XDG; window.rs titlebar/bounds
+repodeck-platform      instância única (lock privado O_NOFOLLOW) e bandeja SNI
+```
+
+Regras da v2: `#![forbid(unsafe_code)]` em todos os crates; sem banco de dados;
+estado em disco é o mesmo da v1 (`repos.json`, `.ghreposync/state.json`,
+`config.json`, backups `.bak-*`, journals); `repodeck-desktop` não acessa rede
+diretamente — fala com `AppService`/adapters; o render lê um snapshot cacheado
+da Biblioteca (`LibrarySnapshot`), e eventos de progresso do download são
+coalescidos no desktop (~10 Hz) preservando o estado final.
+
+> Estado conhecido da v2.2 (em organização): `repodeck-server` ainda resolve
+> `static/` relativo ao CWD; o legado Python/JS permanece em `master`; itens de
+> segurança/dívida estão em `docs/REVIEW-2026-12-25.md` e issues do GitHub.
+
+## Legado — backend Python (v1.0.1, congelado em `master` / `release/v1.x`)
+
+A seção abaixo descreve o backend Python/FastAPI que originou o contrato v1.
+
 ## Decisão
 
 **Monolito modular, camadas finas, contrato Pydantic como única "porta" real.**

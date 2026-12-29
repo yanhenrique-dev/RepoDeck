@@ -3,6 +3,19 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/);
 versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [Não lançado] — 2.2.0 (em desenvolvimento, 2026-12-29)
+
+### Mudado
+- **Organização do desktop:** `crates/repodeck-desktop/src/main.rs` começou a ser
+  decomposto em módulos coesos (`theme.rs`, `components.rs`, `table.rs`);
+  `progress.rs` e o snapshot de view-model em `model.rs` ganharam testes próprios.
+- **Performance do desktop:** progresso de download coalescido (~10 Hz) sem perder
+  o estado final; `render_topbar`/`render_library` leem snapshot cacheado em vez de
+  recalcular/clonar listas por frame; polling de log só notifica quando as linhas
+  mudam e reaproveita a geometria; cursor blink ganhou idle timeout de 1,5 s.
+- **Docs/repositório:** novo `AGENTS.md`; README separa gate Rust × legado;
+  `docs/ARCHITECTURE.md` documenta o workspace Rust v2; nota sobre a tag `v2.1.0`.
+
 ## [2.1.0] — 2026-12-25
 
 ### Mudado

@@ -200,15 +200,35 @@ A renomeação para **RepoDeck** (antes GithubRepo-sync) preserva quem já usava
 
 ## Validar alterações
 
-Execute estes comandos antes de abrir pull request:
+Gate oficial da v2 (Rust):
+
+```bash
+cargo fmt --all -- --check
+cargo check --workspace --all-targets
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+```
+
+Legado v1 Python/JS (precisa de `.venv` com `requirements-dev.txt`; o código
+está congelado em `master` para compatibilidade/rollback):
 
 ```bash
 .venv/bin/python -m pytest tests/ -q          # 201 testes (backend + contrato)
 node --test tests/js/*.test.mjs               # 54 testes do frontend
+node tests/js/consumer-fields.mjs
 for f in static/core.js static/api.js static/app.js static/theme.js; do node --check "$f"; done
 .venv/bin/ruff check app.py core tray.py tests/
 .venv/bin/pyright --pythonpath .venv/bin/python app.py core tray.py
 ```
+
+Dual-run Python v1 × Rust v2 (mock local em processo, 10 passos):
+
+```bash
+cargo build -p repodeck-server
+.venv/bin/python scripts/dual_run/dual_run.py
+```
+
+Guia para agentes e fronteiras do repositório: [AGENTS.md](AGENTS.md).
 
 Cobertura medida com `pytest-cov`:
 
