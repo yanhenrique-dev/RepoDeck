@@ -38,9 +38,9 @@ use repodeck_adapters::updater::FsArtifactUpdater;
 use repodeck_application::ports::SettingsStore;
 use repodeck_application::{AppService, LogBus, ProgressBus};
 use repodeck_desktop::model::{
-    Filter, StatusKind, TokenTone, artifact_label, compute_counts, format_last_check, format_size,
-    latest_check, looks_like_path, pending_update_names, review_rows, short_sha, shortcut_allowed,
-    status_detail, status_kind, suggestion_query, token_badge, visible_rows,
+    Filter, LibrarySnapshot, StatusKind, TokenTone, artifact_label, compute_library_snapshot,
+    format_size, looks_like_path, pending_update_names, short_sha, shortcut_allowed, status_detail,
+    status_kind, suggestion_query, token_badge, visible_rows,
 };
 use repodeck_desktop::prefs::{UiPrefs, load_prefs, save_prefs};
 use repodeck_desktop::progress::{ProgressAction, ProgressCoalescer};
@@ -89,6 +89,7 @@ struct RepoDeckApp {
     base_path: String,
     rows: Vec<ScannedItem>,
     checked: HashMap<String, CheckedItem>,
+    snapshot: LibrarySnapshot,
     token_status: TokenStatus,
     auto_scan: bool,
     zip_only: bool,
@@ -181,6 +182,8 @@ impl RepoDeckApp {
         let (action_tx, action_rx) = tokio::sync::mpsc::unbounded_channel::<TableAction>();
         let table_state =
             cx.new(|cx| TableState::new(LibraryTableDelegate::new(action_tx), window, cx));
+        let filter = Filter::parse_str(&prefs.filter);
+        let snapshot = compute_library_snapshot(&[], &HashMap::new(), filter, "");
         let mut app = Self {
             service,
             runtime,
@@ -195,12 +198,13 @@ impl RepoDeckApp {
             base_path: prefs.base_path.clone(),
             rows: Vec::new(),
             checked: HashMap::new(),
+            snapshot,
             token_status,
             auto_scan: prefs.auto_scan,
             zip_only: false,
             backup: true,
             shortcuts: prefs.shortcuts,
-            filter: Filter::parse_str(&prefs.filter),
+            filter,
             search: String::new(),
             map_target: None,
             map_suggestions: Vec::new(),
@@ -769,6 +773,8 @@ impl RepoDeckApp {
     }
 
     fn sync_table(&mut self, cx: &mut Context<Self>) {
+        self.snapshot =
+            compute_library_snapshot(&self.rows, &self.checked, self.filter, &self.search);
         let visible = visible_rows(&self.rows, &self.checked, self.filter, &self.search);
         let checked = self.checked.clone();
         self.table_state.update(cx, |state, cx| {
@@ -1463,7 +1469,7 @@ impl RepoDeckApp {
 
     fn render_topbar(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let p = Palette::new(self.dark);
-        let counts = compute_counts(&self.rows, &self.checked);
+        let counts = self.snapshot.counts;
         let badge = token_badge(&self.token_status);
         let token_tone = match badge.tone {
             TokenTone::Success => p.success_fg,
@@ -2087,8 +2093,8 @@ impl RepoDeckApp {
     }
     fn render_library(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let p = Palette::new(self.dark);
-        let counts = compute_counts(&self.rows, &self.checked);
-        let review = review_rows(&self.rows, &self.checked, &self.search);
+        let counts = self.snapshot.counts;
+        let review = &self.snapshot.review;
         let review_elements: Vec<AnyElement> = review
             .iter()
             .map(|item| {
@@ -2096,11 +2102,9 @@ impl RepoDeckApp {
                     .into_any_element()
             })
             .collect();
-        let filtered_count =
-            visible_rows(&self.rows, &self.checked, self.filter, &self.search).len();
-        let pending =
-            pending_update_names(&self.rows, &self.checked, self.filter, &self.search).len();
-        let last_check = format_last_check(latest_check(&self.rows).as_deref());
+        let filtered_count = self.snapshot.visible_count;
+        let pending = self.snapshot.pending_count;
+        let last_check = self.snapshot.last_check.clone();
         let base_caption = if self.base_path.is_empty() {
             tr("app.library.path_none")
         } else {

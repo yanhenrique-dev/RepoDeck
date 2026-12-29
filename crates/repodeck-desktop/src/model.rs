@@ -185,6 +185,56 @@ pub fn visible_rows(
         .collect()
 }
 
+/// Snapshot pré-computado da Biblioteca para leitura barata no render.
+#[derive(Debug, Clone)]
+pub struct LibrarySnapshot {
+    pub counts: Counts,
+    pub review: Vec<ScannedItem>,
+    pub visible_count: usize,
+    pub pending_count: usize,
+    pub last_check: String,
+}
+
+/// Recalcula todos os derivados da Biblioteca (contagens, fila de revisão,
+/// contagem visível/pendente e rótulo da última checagem) em uma passada.
+pub fn compute_library_snapshot(
+    items: &[ScannedItem],
+    checked: &HashMap<String, CheckedItem>,
+    filter: Filter,
+    query: &str,
+) -> LibrarySnapshot {
+    let counts = compute_counts(items, checked);
+    let review = review_rows(items, checked, query);
+    let needle = query.trim().to_lowercase();
+    let mut visible_count = 0;
+    let mut pending_count = 0;
+    for item in items {
+        let check = checked.get(&item.name);
+        if is_review_row(item, check) {
+            continue;
+        }
+        let filter_ok = match filter {
+            Filter::All => true,
+            Filter::Behind => status_kind(item, check) == StatusKind::Behind,
+            Filter::Ready => status_kind(item, check) == StatusKind::Ready,
+        };
+        if !filter_ok || !matches_query(item, &needle) {
+            continue;
+        }
+        visible_count += 1;
+        if item.mapped && check.is_some_and(|c| c.behind == Some(true) && c.error.is_none()) {
+            pending_count += 1;
+        }
+    }
+    LibrarySnapshot {
+        counts,
+        review,
+        visible_count,
+        pending_count,
+        last_check: format_last_check(latest_check(items).as_deref()),
+    }
+}
+
 /// Equivalente ao `looksLikePath` da v1: caminho absoluto ou com `~`.
 pub fn looks_like_path(value: &str) -> bool {
     let trimmed = value.trim();
@@ -565,5 +615,55 @@ mod tests {
             format!("última checagem: {expected}")
         );
         assert_eq!(format_last_check(None), "nunca checado");
+    }
+
+    #[test]
+    fn snapshot_equivale_as_funcoes_legais() {
+        pt_br();
+        let a = item("Alpha");
+        let b = item("Beta");
+        let c = item("Gamma");
+        let mut d = item("Delta");
+        d.mapped = false;
+        d.owner = None;
+        let mut e = item("Echo");
+        e.last_check = Some("2026-12-24T02:10:11.123Z".into());
+        let rows = vec![a.clone(), b.clone(), c.clone(), d.clone(), e.clone()];
+        let mut checks = HashMap::new();
+        checks.insert("Alpha".into(), checked(&a, Some(true), None));
+        checks.insert("Beta".into(), checked(&b, Some(false), None));
+        checks.insert("Delta".into(), checked(&d, None, Some("erro")));
+        checks.insert("Echo".into(), checked(&e, Some(true), None));
+        for filter in [Filter::All, Filter::Behind, Filter::Ready] {
+            for query in ["", "alpha", "BETA", "acme", "inexistente"] {
+                let snap = compute_library_snapshot(&rows, &checks, filter, query);
+                assert_eq!(snap.counts, compute_counts(&rows, &checks));
+                let expected_review: Vec<String> = review_rows(&rows, &checks, query)
+                    .into_iter()
+                    .map(|item| item.name)
+                    .collect();
+                let actual_review: Vec<String> =
+                    snap.review.iter().map(|item| item.name.clone()).collect();
+                assert_eq!(actual_review, expected_review);
+                assert_eq!(
+                    snap.visible_count,
+                    visible_rows(&rows, &checks, filter, query).len()
+                );
+                assert_eq!(
+                    snap.pending_count,
+                    pending_update_names(&rows, &checks, filter, query).len()
+                );
+                assert_eq!(
+                    snap.last_check,
+                    format_last_check(latest_check(&rows).as_deref())
+                );
+            }
+        }
+        let snap = compute_library_snapshot(&[], &HashMap::new(), Filter::All, "");
+        assert_eq!(snap.counts.all, 0);
+        assert!(snap.review.is_empty());
+        assert_eq!(snap.visible_count, 0);
+        assert_eq!(snap.pending_count, 0);
+        assert_eq!(snap.last_check, format_last_check(None));
     }
 }
