@@ -71,13 +71,13 @@ Legenda: ✅ implementado e coberto por teste Rust · 🟡 parcial · ⬜ penden
 | Release CI (3 SOs, checksums, GitHub Release) | ✅ `.github/workflows/release.yml` validado na tag `v2.0.0-rc.1` nos 3 SOs (histórico); agora com preflight tag × `Cargo.toml`, testes backend + dual-run, actions fixadas por SHA e Inno Setup 6.7.1 |
 | Cutover v2.0.0 (`master`, versão 2.0.0, tag e release) | ✅ histórico: PR #19 integrado e tag `v2.0.0` (nomes antigos `ghs-*`/`githubreposync`) |
 | Rename RepoDeck (`2.1.0`, crates `repodeck-*`, binários `repodeck`/`repodeck-server`) | ✅ PR #25 mergeado; `Cargo.toml` em `2.1.0`; variáveis `REPODECK_*` com fallback legado (v1 Python também aceita) |
-| Auditoria linha por linha com agentes (backend, desktop, repo/CI/pacote/legado) | ✅ 2ª rodada corrigida e validada sem GUI (ver `docs/REVIEW-2026-12-25.md`) |
+| Auditoria de código (backend, desktop, repo/CI/pacote/legado) | ✅ 2ª rodada corrigida e validada sem GUI |
 | Remoção do código Python/JS do `master` | ⬜ pós 1–2 releases estáveis da v2 (v1.0.1 preservada em `release/v1.x`) |
 
-> Correções da auditoria linha por linha (2ª rodada) documentadas em
-> `docs/REVIEW-2026-12-25.md`: flags persistentes com busy/rollback, token sem
-> disputa de task, sugestões sem vazamento entre itens, prefs XDG com fallback
-> seguro, lock privado 0700/`O_NOFOLLOW` e CI de release com guarda de tag/versão.
+> Correções da 2ª rodada de auditoria: flags persistentes com busy/rollback,
+> token sem disputa de task, sugestões sem vazamento entre itens, prefs XDG com
+> fallback seguro, lock privado 0700/`O_NOFOLLOW` e CI de release com guarda de
+> tag/versão.
 
 
 > Evolução M5–M8 concluída na v2.0.0: backend Rust, servidor Axum e desktop

@@ -685,7 +685,7 @@ revisão). Detalhe:
 
 - `repodeck-application`: casos de uso scan/check/map/mode/backup/update/rollback/
   suggest/token/auth/log/progress; `ProgressBroadcast`; erros de domínio;
-  orquestração concorrente.
+  coordenação concorrente.
 - `repodeck-server`: rotas v1, middlewares local/remote/auth/headers/compressão/
   limites, `/api/health` com versão, `/openapi.json`, `/api/progress`.
 - `repodeck-server` CLI com `clap`, `.env`, logging `tracing`, graceful shutdown.

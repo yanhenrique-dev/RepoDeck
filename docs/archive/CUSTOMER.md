@@ -23,7 +23,7 @@ embora o app hoje seja otimizado para cópias via ZIP.)
 - **Big Hire (primeira experiência):** o fracasso típico do app hoje, segundo o autor. Quem chega do
   repo/README público entende a mecânica, mas não entende rápido (a) para quem o app é, (b) o que
   acontece com o trabalho local, (c) como instalar com confiança (token? pastas? permissões?).
-- **Little Hire (uso repetido):** o app é usado por sessão de auditoria, não diariamente; o risco
+- **Little Hire (uso repetido):** o app é usado em rodadas de auditoria, não diariamente; o risco
   é virar "instalou, rodou uma vez, esqueceu". Falta âncora de retorno (ex.: badge/contagem "N
   desatualizados desde o último check" persistente).
 

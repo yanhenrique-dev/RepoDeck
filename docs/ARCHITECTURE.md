@@ -42,7 +42,7 @@ coalescidos no desktop (~10 Hz) preservando o estado final.
 
 > Estado conhecido da v2.2 (em organização): `repodeck-server` ainda resolve
 > `static/` relativo ao CWD; o legado Python/JS permanece em `master`; itens de
-> segurança/dívida estão em `docs/REVIEW-2026-12-25.md` e issues do GitHub.
+> segurança/dívida estão nas issues do GitHub.
 
 ## Legado — backend Python (v1.0.1, congelado em `master` / `release/v1.x`)
 

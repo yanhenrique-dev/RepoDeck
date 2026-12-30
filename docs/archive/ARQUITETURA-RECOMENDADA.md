@@ -65,7 +65,7 @@ pré-requisito para design evolutivo — coberto por testes. Não há base para 
 1. **`core/` é três camadas com o mesmo nome.** `contract.py` é interface
    (pydantic), `github.py`/`updater.py`/`sni.py` são adapters (httpx/gi), `state.py`
    é repositório — só `scanner.py`/`zipmeta.py` são lógica pura.
-2. **Orquestração gorda em `api_check` (~80 linhas) e `api_update` (~65).**
+2. **Lógica demais em `api_check` (~80 linhas) e `api_update` (~65).**
    É a única dívida que compensa pagar: validação, fallback de branch, rename,
    `last_check`, locks, tradução de erro — tudo dentro da rota.
 3. **Testes acoplados a globais.** ~8 arquivos fazem `monkeypatch.setattr` em
@@ -157,7 +157,7 @@ Camadas internas (banner de seção no próprio arquivo, antes de qualquer split
   `(rows, filter, query)` com defaults lendo `state`).
 - **B — view model:** `computeViewModel(state)` e os construtores de string.
 - **C — aplicação/API:** `ApiError`, `api`, `settleByRecheck`, `doScan/doCheck/...`
-- **D — adaptador DOM:** `dom`, toast, foco/drafts, observers, `render()` orquestrador.
+- **D — adaptador DOM:** `dom`, toast, foco/drafts, observers, `render()` como ponto de entrada.
 - **E — router + ações:** hash, `ACTIONS`, confirmações.
 
 Split físico opcional (só AFTER as costuras verdes): `theme.js` → `core.js` →

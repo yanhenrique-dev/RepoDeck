@@ -1,1 +1,1 @@
-"""Casos de uso (orquestração de domínio, sem FastAPI)."""
+"""Casos de uso (regras de domínio, sem FastAPI)."""

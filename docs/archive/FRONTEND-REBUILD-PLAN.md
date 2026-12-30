@@ -21,13 +21,13 @@ isso antes de qualquer estética.
 
 ---
 
-## 2. Descobertas dos agentes (research/thinking)
+## 2. Descobertas da pesquisa
 
 ### 2.1 Inventário do frontend atual
 - `index.html` 346 linhas · `tokens.css` 469 · `components.css` 952 ·
   `components-optional.css` 383 (fora do critical path) · `shell.css` 535 ·
   `app.js` 1.703 · `theme.js` 18.
-- Design system atual = replicação do **OpenCode Console** (`STYLEGUIDE.md`: "nenhum valor
+- Design system atual = sistema visual do console de referência (`STYLEGUIDE.md`: "nenhum valor
   inventado"). Convenção por atributo: `data-component`, `data-slot`, `data-variant`,
   `data-size`, `data-state` — é a interface entre HTML, CSS e o markup gerado pelo JS.
 - Já existem: topbar única (sidebar removida), 3 views com `[hidden]`, live region
@@ -104,7 +104,7 @@ isso antes de qualquer estética.
 | # | Fase | Arquivos | Status |
 |---|---|---|---|
 | 0 | Limpar git e restaurar arquivos | `.git`, `reporefresh.sh` | ✅ feito |
-| 1 | Pesquisa com 4 agentes | relatórios + este plano | ✅ feito |
+| 1 | Pesquisa e análise (4 frentes) | relatórios + este plano | ✅ feito |
 | 2 | Tokens do zero (paleta AA, tipografia, espaçamento, raios, movimento) | `static/tokens.css` | ✅ feito |
 | 3 | Primitives do zero (button, input, switch, tag, segmented, avatar, card, toast, scroll, table, estados) | `static/components.css` | ✅ feito |
 | 4 | Composição do zero (topbar, 3 views, stat cards, fila, tabela, log, preferências, responsivo, forced-colors) | `static/shell.css` | ✅ feito |

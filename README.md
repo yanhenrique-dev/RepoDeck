@@ -228,7 +228,7 @@ cargo build -p repodeck-server
 .venv/bin/python scripts/dual_run/dual_run.py
 ```
 
-Guia para agentes e fronteiras do repositório: [AGENTS.md](AGENTS.md).
+Fronteiras entre a v2 Rust e o legado Python/JS: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 Cobertura medida com `pytest-cov`:
 

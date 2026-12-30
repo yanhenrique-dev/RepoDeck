@@ -21,7 +21,7 @@ quebra se eu tocar aqui".
 | Escrita em disco | `core/updater.py` | Download, troca transacional, backup, rollback |
 | Persistência | `core/state.py` | `repos.json` + `.alldown/{state,config}.json` com lock |
 | Cliente | `static/app.js` (46 KB) | SPA vanilla, estado único, render por `innerHTML` |
-| Estilo | `static/tokens.css` → `components.css` → `shell.css` | Design system OpenCode Console, sem build |
+| Estilo | `static/tokens.css` → `components.css` → `shell.css` | Design system do console de referência, sem build |
 
 ### 1.2 As 4 regras do projeto (que definem o que é "correto" aqui)
 

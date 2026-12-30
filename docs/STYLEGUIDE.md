@@ -1,10 +1,10 @@
 # STYLEGUIDE — RepoDeck
 
-Replicação do sistema de design do **OpenCode Console** (`opencode.ai/console`).
+Replicação de um sistema de design de console web de referência.
 
-**Fonte de verdade:** sistema visual do OpenCode Console (`opencode.ai/console`),
-extraído dos tokens e primitives originais; os desvios conscientes de contraste
-estão registrados abaixo. Se um valor não está neste guia, não está na interface.
+**Fonte de verdade:** tokens e primitives originais do sistema visual de
+referência; os desvios conscientes de contraste estão registrados abaixo. Se um
+valor não está neste guia, não está na interface.
 
 ## Arquivos
 

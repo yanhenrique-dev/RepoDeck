@@ -7,9 +7,6 @@ venv/
 *.bak-*
 /tmp/ghreposync/
 
-# skills locais (nao publicar)
-.agents/
-skills-lock.json
 .pytest_cache/
 .ruff_cache/
 .coverage

@@ -13,7 +13,7 @@ versões seguem [SemVer](https://semver.org/lang/pt-BR/).
   o estado final; `render_topbar`/`render_library` leem snapshot cacheado em vez de
   recalcular/clonar listas por frame; polling de log só notifica quando as linhas
   mudam e reaproveita a geometria; cursor blink ganhou idle timeout de 1,5 s.
-- **Docs/repositório:** novo `AGENTS.md`; README separa gate Rust × legado;
+- **Docs/repositório:** README separa gate Rust × legado;
   `docs/ARCHITECTURE.md` documenta o workspace Rust v2; nota sobre a tag `v2.1.0`.
 
 ## [2.1.0] — 2026-12-25

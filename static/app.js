@@ -442,7 +442,7 @@ function renderProgress(row, index) {
 
 /* ==========================================================================
    CAMADA D — adaptador DOM: tudo que fala com document/window/localStorage.
-   `render()` é o orquestrador público; `renderUnsafe()` só costura captura de
+   `render()` é o ponto de entrada público; `renderUnsafe()` só costura captura de
    foco/drafts → view model → aplicação no DOM.
    ========================================================================== */
 function render() {
